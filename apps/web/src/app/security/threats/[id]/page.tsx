@@ -23,7 +23,7 @@ export default function ThreatDetailsPage() {
   const fetchThreat = async () => {
     try {
       const token = Cookies.get('token');
-      const res = await axios.get('http://localhost:3000/security/threats/' + params.id, {
+      const res = await axios.get('/security/threats/' + params.id, {
         headers: { Authorization: 'Bearer ' + token }
       });
       setThreat(res.data);
@@ -45,7 +45,7 @@ export default function ThreatDetailsPage() {
     setSaving(true);
     try {
       const token = Cookies.get('token');
-      await axios.patch('http://localhost:3000/security/threats/' + params.id + '/notes',
+      await axios.patch('/security/threats/' + params.id + '/notes',
         { notes },
         { headers: { Authorization: 'Bearer ' + token } }
       );
@@ -62,7 +62,7 @@ export default function ThreatDetailsPage() {
   const handleStatusChange = async (newStatus: string) => {
     try {
       const token = Cookies.get('token');
-      await axios.patch('http://localhost:3000/security/threats/' + params.id + '/status',
+      await axios.patch('/security/threats/' + params.id + '/status',
         { status: newStatus },
         { headers: { Authorization: 'Bearer ' + token } }
       );

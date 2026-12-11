@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -21,7 +21,7 @@ export default function NetworkMonitoringPage() {
 
     const fetchData = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/security/network-monitoring', {
+        const res = await axios.get('/security/network-monitoring', {
           headers: { Authorization: 'Bearer ' + token }
         });
         setData(res.data);

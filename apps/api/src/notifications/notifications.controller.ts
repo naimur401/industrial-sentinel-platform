@@ -1,44 +1,37 @@
-import { Controller, Get, Post, Patch, Param, Body, Req, UnauthorizedException } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Param, Body, Req, UseGuards } from '@nestjs/common';
 import { NotificationsService } from './notifications.service';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { PermissionsGuard } from '../auth/permissions.guard';
+import { AuthenticatedRequest } from '../auth/auth.types';
 
 @Controller('notifications')
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 export class NotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
 
-  private getUserId(req: any): string {
-    const authHeader = req.headers.authorization;
-    if (!authHeader) throw new UnauthorizedException('No token');
-    const token = authHeader.split(' ')[1];
-    const decoded: any = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
-    return decoded.sub;
-  }
-
   @Get()
-  async findAll(@Req() req: any) {
-    const userId = this.getUserId(req);
-    return this.notificationsService.findAll(userId);
+  async findAll(@Req() req: AuthenticatedRequest) {
+    return this.notificationsService.findAll(req.user.sub);
   }
 
   @Get('unread-count')
-  async getUnreadCount(@Req() req: any) {
-    const userId = this.getUserId(req);
-    const count = await this.notificationsService.getUnreadCount(userId);
+  async getUnreadCount(@Req() req: AuthenticatedRequest) {
+    const count = await this.notificationsService.getUnreadCount(req.user.sub);
     return { count };
   }
 
   @Patch(':id/read')
-  async markAsRead(@Param('id') id: string) {
-    return this.notificationsService.markAsRead(id);
+  async markAsRead(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+    return this.notificationsService.markAsRead(id, req.user.sub);
   }
 
   @Patch('mark-all-read')
-  async markAllAsRead(@Req() req: any) {
-    const userId = this.getUserId(req);
-    return this.notificationsService.markAllAsRead(userId);
+  async markAllAsRead(@Req() req: AuthenticatedRequest) {
+    return this.notificationsService.markAllAsRead(req.user.sub);
   }
 
   @Post()
-  async create(@Body() body: any) {
-    return this.notificationsService.create(body);
+  async create(@Body() body: any, @Req() req: AuthenticatedRequest) {
+    return this.notificationsService.create(body, req.user.orgId, req.user.sub);
   }
 }

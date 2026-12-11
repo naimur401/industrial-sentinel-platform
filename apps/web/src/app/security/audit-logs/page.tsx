@@ -21,7 +21,7 @@ export default function AuditLogsPage() {
     const fetchLogs = async () => {
       try {
         const headers = { Authorization: 'Bearer ' + token };
-        const res = await axios.get('http://localhost:3000/audit/logs', { headers });
+        const res = await axios.get('/audit/logs', { headers });
         setLogs(res.data);
       } catch (err) {
         console.error('Failed to fetch logs', err);
@@ -37,7 +37,7 @@ export default function AuditLogsPage() {
     setVerifying(true);
     try {
       const token = Cookies.get('token');
-      const res = await axios.get('http://localhost:3000/audit/verify', {
+      const res = await axios.get('/audit/verify', {
         headers: { Authorization: 'Bearer ' + token }
       });
       setIntegrity(res.data);

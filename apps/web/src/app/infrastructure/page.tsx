@@ -27,8 +27,8 @@ export default function InfrastructurePage() {
       try {
         const headers = { Authorization: 'Bearer ' + token };
         const [serversRes, statsRes] = await Promise.all([
-          axios.get('http://localhost:3000/infrastructure/servers', { headers }),
-          axios.get('http://localhost:3000/infrastructure/servers/stats', { headers }),
+          axios.get('/infrastructure/servers', { headers }),
+          axios.get('/infrastructure/servers/stats', { headers }),
         ]);
         setServers(serversRes.data);
         setStats(statsRes.data);

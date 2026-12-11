@@ -30,7 +30,7 @@ export default function ThreatEventsPage() {
 
     const fetchThreats = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/security/threats', {
+        const res = await axios.get('/security/threats', {
           headers: { Authorization: 'Bearer ' + token }
         });
         setThreats(res.data);
@@ -70,7 +70,7 @@ export default function ThreatEventsPage() {
   const handleStatusUpdate = async (id: string, newStatus: string) => {
     try {
       const token = Cookies.get('token');
-      await axios.patch('http://localhost:3000/security/threats/' + id + '/status', 
+      await axios.patch('/security/threats/' + id + '/status', 
         { status: newStatus },
         { headers: { Authorization: 'Bearer ' + token } }
       );

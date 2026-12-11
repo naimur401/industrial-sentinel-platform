@@ -38,8 +38,8 @@ export default function AccessDecisionsPage() {
       try {
         const headers = { Authorization: 'Bearer ' + token };
         const [decisionsRes, statsRes] = await Promise.all([
-          axios.get('http://localhost:3000/zero-trust/decisions', { headers }),
-          axios.get('http://localhost:3000/zero-trust/decisions/stats', { headers }),
+          axios.get('/zero-trust/decisions', { headers }),
+          axios.get('/zero-trust/decisions/stats', { headers }),
         ]);
         setDecisions(decisionsRes.data);
         setStats(statsRes.data);

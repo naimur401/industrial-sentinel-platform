@@ -30,8 +30,8 @@ export default function SecurityOverviewPage() {
     const fetchData = async () => {
       try {
         const [threatsRes, statsRes] = await Promise.all([
-          axios.get('http://localhost:3000/security/threats', { headers: { Authorization: 'Bearer ' + token } }),
-          axios.get('http://localhost:3000/security/stats', { headers: { Authorization: 'Bearer ' + token } })
+          axios.get('/security/threats', { headers: { Authorization: 'Bearer ' + token } }),
+          axios.get('/security/stats', { headers: { Authorization: 'Bearer ' + token } })
         ]);
         setThreats(threatsRes.data);
         setFilteredThreats(threatsRes.data);

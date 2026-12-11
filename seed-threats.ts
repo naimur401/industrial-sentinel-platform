@@ -3,6 +3,9 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
+  const organization = await prisma.organization.findFirst();
+  if (!organization) throw new Error('No organization found. Run the main seed first.');
+
   const threats = [
     { sourceIp: '192.168.1.105', destinationIp: '10.0.0.5', eventType: 'SQL Injection Attempt', severity: 'CRITICAL', status: 'NEW', description: 'Malicious SQL query detected in HTTP request.' },
     { sourceIp: '203.0.113.42', destinationIp: '10.0.0.10', eventType: 'Port Scan', severity: 'HIGH', status: 'INVESTIGATING', description: 'Multiple port scans detected from external IP.' },
@@ -15,6 +18,7 @@ async function main() {
   for (const threat of threats) {
     await prisma.threatEvent.create({
       data: {
+        organizationId: organization.id,
         sourceIp: threat.sourceIp,
         destinationIp: threat.destinationIp,
         eventType: threat.eventType,

@@ -23,7 +23,7 @@ export default function IncidentDetailsPage() {
   const fetchIncident = async () => {
     try {
       const token = Cookies.get('token');
-      const res = await axios.get('http://localhost:3000/incidents/' + params.id, {
+      const res = await axios.get('/incidents/' + params.id, {
         headers: { Authorization: 'Bearer ' + token }
       });
       setIncident(res.data);
@@ -47,7 +47,7 @@ export default function IncidentDetailsPage() {
     try {
       const token = Cookies.get('token');
       const user = JSON.parse(Cookies.get('user') || '{}');
-      await axios.post('http://localhost:3000/incidents/' + params.id + '/comments', 
+      await axios.post('/incidents/' + params.id + '/comments', 
         { comment, author: user.name || 'User' },
         { headers: { Authorization: 'Bearer ' + token } }
       );
@@ -65,7 +65,7 @@ export default function IncidentDetailsPage() {
   const handleStatusChange = async (newStatus: string) => {
     try {
       const token = Cookies.get('token');
-      await axios.patch('http://localhost:3000/incidents/' + params.id + '/status',
+      await axios.patch('/incidents/' + params.id + '/status',
         { status: newStatus },
         { headers: { Authorization: 'Bearer ' + token } }
       );

@@ -22,8 +22,8 @@ export default function ZeroTrustPage() {
       const token = Cookies.get('token');
       const headers = { Authorization: 'Bearer ' + token };
       const [policiesRes, decisionsRes] = await Promise.all([
-        axios.get('http://localhost:3000/zero-trust/policies', { headers }),
-        axios.get('http://localhost:3000/zero-trust/decisions', { headers }),
+        axios.get('/zero-trust/policies', { headers }),
+        axios.get('/zero-trust/decisions', { headers }),
       ]);
       setPolicies(policiesRes.data);
       setDecisions(decisionsRes.data);
@@ -47,7 +47,7 @@ export default function ZeroTrustPage() {
     setSubmitting(true);
     try {
       const token = Cookies.get('token');
-      await axios.post('http://localhost:3000/zero-trust/policies', formData, {
+      await axios.post('/zero-trust/policies', formData, {
         headers: { Authorization: 'Bearer ' + token }
       });
       await fetchData();
@@ -63,7 +63,7 @@ export default function ZeroTrustPage() {
   const handleToggle = async (id: string) => {
     try {
       const token = Cookies.get('token');
-      await axios.patch('http://localhost:3000/zero-trust/policies/' + id + '/toggle', {}, {
+      await axios.patch('/zero-trust/policies/' + id + '/toggle', {}, {
         headers: { Authorization: 'Bearer ' + token }
       });
       await fetchData();

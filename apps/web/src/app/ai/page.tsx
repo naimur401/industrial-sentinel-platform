@@ -26,7 +26,7 @@ export default function AIOverviewPage() {
 
     const fetchPredictions = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/ai/predictions', {
+        const res = await axios.get('/ai/predictions', {
           headers: { Authorization: 'Bearer ' + token }
         });
         setPredictions(res.data);
@@ -159,12 +159,16 @@ export default function AIOverviewPage() {
                       <td className="px-6 py-4 text-white font-medium">{pred.asset.name}</td>
                       <td className="px-6 py-4 text-slate-400">{pred.remainingUsefulLife} days</td>
                       <td className="px-6 py-4">
-                        <div className="flex items-center space-x-2">
-                          <div className="w-16 h-2 bg-slate-800 rounded-full overflow-hidden">
-                            <div className={'h-full ' + (pred.failureProbability > 0.6 ? 'bg-red-500' : 'bg-green-500')} style={{ width: (pred.failureProbability * 100) + '%' }}></div>
+                        {pred.failureProbability === null || pred.failureProbability === undefined ? (
+                          <span className="text-slate-500">Unavailable</span>
+                        ) : (
+                          <div className="flex items-center space-x-2">
+                            <div className="w-16 h-2 bg-slate-800 rounded-full overflow-hidden">
+                              <div className={'h-full ' + (pred.failureProbability > 0.6 ? 'bg-red-500' : 'bg-green-500')} style={{ width: (pred.failureProbability * 100) + '%' }}></div>
+                            </div>
+                            <span className="text-slate-400">{(pred.failureProbability * 100).toFixed(0)}%</span>
                           </div>
-                          <span className="text-slate-400">{(pred.failureProbability * 100).toFixed(0)}%</span>
-                        </div>
+                        )}
                       </td>
                       <td className="px-6 py-4 text-slate-400">{pred.recommendation}</td>
                       <td className="px-6 py-4 text-slate-400">{new Date(pred.createdAt).toLocaleDateString()}</td>

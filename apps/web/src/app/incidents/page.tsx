@@ -28,7 +28,7 @@ export default function IncidentsPage() {
 
     const fetchIncidents = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/incidents', {
+        const res = await axios.get('/incidents', {
           headers: { Authorization: 'Bearer ' + token }
         });
         setIncidents(res.data);

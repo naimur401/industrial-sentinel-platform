@@ -1,43 +1,40 @@
-import pandas as pd
+from pathlib import Path
+
 import numpy as np
-import os
+import pandas as pd
 
-# Create data folder if not exists
-os.makedirs('data', exist_ok=True)
+DATA_DIR = Path(__file__).resolve().parent / 'data'
+DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-# Number of engines (assets) to simulate
 n_engines = 20
-# Number of cycles per engine before failure
 max_cycles = 200
+rng = np.random.default_rng(42)
 
 rows = []
 for engine_id in range(1, n_engines + 1):
-    # Randomize initial sensor values for each engine
-    base_temp = np.random.uniform(600, 650)
-    base_vib = np.random.uniform(0.01, 0.05)
-    base_pressure = np.random.uniform(100, 150)
-    
+    base_temp = rng.uniform(62, 72)
+    base_vibration = rng.uniform(1.5, 3.5)
+    base_pressure = rng.uniform(145, 165)
+
     for cycle in range(1, max_cycles + 1):
-        # RUL decreases as cycle increases
         rul = max_cycles - cycle
-        
-        # Simulate sensor degradation (values increase as failure approaches)
         degradation = (cycle / max_cycles) ** 2
-        
-        temp = base_temp + (degradation * 50) + np.random.normal(0, 5)
-        vib = base_vib + (degradation * 0.1) + np.random.normal(0, 0.005)
-        pressure = base_pressure - (degradation * 20) + np.random.normal(0, 2)
-        
-        rows.append({
-            'engine_id': engine_id,
-            'cycle': cycle,
-            'temperature': round(temp, 2),
-            'vibration': round(vib, 4),
-            'pressure': round(pressure, 2),
-            'RUL': rul
-        })
+
+        temperature = base_temp + degradation * 25 + rng.normal(0, 3)
+        vibration = max(base_vibration + degradation * 9 + rng.normal(0, 0.8), 0)
+        pressure = base_pressure - degradation * 35 + rng.normal(0, 4)
+
+        rows.append(
+            {
+                'engine_id': engine_id,
+                'cycle': cycle,
+                'temperature': round(temperature, 2),
+                'vibration': round(vibration, 3),
+                'pressure': round(pressure, 2),
+                'RUL': rul,
+            }
+        )
 
 df = pd.DataFrame(rows)
-df.to_csv('data/simulated_sensor_data.csv', index=False)
-print(f"? Generated {len(df)} rows of simulated sensor data!")
-print(f"?? Saved to: data/simulated_sensor_data.csv")
+df.to_csv(DATA_DIR / 'simulated_sensor_data.csv', index=False)
+print(f'Generated {len(df)} rows of synthetic sensor data in Celsius, mm/s, and PSI.')

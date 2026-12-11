@@ -33,8 +33,8 @@ export default function RoleManagementPage() {
     const fetchData = async () => {
       try {
         const [rolesRes, permsRes] = await Promise.all([
-          axios.get('http://localhost:3000/users/roles', { headers: { Authorization: 'Bearer ' + token } }),
-          axios.get('http://localhost:3000/users/permissions', { headers: { Authorization: 'Bearer ' + token } })
+          axios.get('/users/roles', { headers: { Authorization: 'Bearer ' + token } }),
+          axios.get('/users/permissions', { headers: { Authorization: 'Bearer ' + token } })
         ]);
         setRoles(rolesRes.data);
         setPermissions(permsRes.data);
@@ -53,11 +53,11 @@ export default function RoleManagementPage() {
     setSubmitting(true);
     try {
       const token = Cookies.get('token');
-      await axios.post('http://localhost:3000/users/roles', formData, {
+      await axios.post('/users/roles', formData, {
         headers: { Authorization: 'Bearer ' + token }
       });
       
-      const rolesRes = await axios.get('http://localhost:3000/users/roles', { 
+      const rolesRes = await axios.get('/users/roles', { 
         headers: { Authorization: 'Bearer ' + token } 
       });
       setRoles(rolesRes.data);
@@ -89,12 +89,12 @@ export default function RoleManagementPage() {
     setSubmitting(true);
     try {
       const token = Cookies.get('token');
-      await axios.put('http://localhost:3000/users/roles/' + showPermModal.id + '/permissions', 
+      await axios.put('/users/roles/' + showPermModal.id + '/permissions', 
         { permissionIds: selectedPerms },
         { headers: { Authorization: 'Bearer ' + token } }
       );
       
-      const rolesRes = await axios.get('http://localhost:3000/users/roles', { 
+      const rolesRes = await axios.get('/users/roles', { 
         headers: { Authorization: 'Bearer ' + token } 
       });
       setRoles(rolesRes.data);

@@ -29,8 +29,8 @@ export default function AnomalyDetectionPage() {
     const fetchData = async () => {
       try {
         const [sensorsRes, anomaliesRes] = await Promise.all([
-          axios.get('http://localhost:3000/sensors', { headers: { Authorization: 'Bearer ' + token } }),
-          axios.get('http://localhost:3000/sensors/anomalies', { headers: { Authorization: 'Bearer ' + token } })
+          axios.get('/sensors', { headers: { Authorization: 'Bearer ' + token } }),
+          axios.get('/sensors/anomalies', { headers: { Authorization: 'Bearer ' + token } })
         ]);
         setSensors(sensorsRes.data);
         setAnomalies(anomaliesRes.data);
@@ -51,7 +51,7 @@ export default function AnomalyDetectionPage() {
       // Simulate a sensor reading with currentValue + random variation
       const simulatedValue = currentValue + (Math.random() * 20 - 10); 
       
-      await axios.post('http://localhost:3000/sensors/detect', {
+      await axios.post('/sensors/detect', {
         sensorId: sensorId,
         value: simulatedValue,
       }, {
@@ -59,7 +59,7 @@ export default function AnomalyDetectionPage() {
       });
 
       // Refresh anomalies
-      const anomaliesRes = await axios.get('http://localhost:3000/sensors/anomalies', { 
+      const anomaliesRes = await axios.get('/sensors/anomalies', { 
         headers: { Authorization: 'Bearer ' + token } 
       });
       setAnomalies(anomaliesRes.data);

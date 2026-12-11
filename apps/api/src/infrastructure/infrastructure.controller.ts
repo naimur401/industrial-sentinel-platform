@@ -1,7 +1,9 @@
-import { Controller, Get, Post, Param, Body } from '@nestjs/common';
+import { Controller, Get, Post, Param, Body, UseGuards } from '@nestjs/common';
 import { InfrastructureService } from './infrastructure.service';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('infrastructure')
+@UseGuards(JwtAuthGuard)
 export class InfrastructureController {
   constructor(private readonly infrastructureService: InfrastructureService) {}
 

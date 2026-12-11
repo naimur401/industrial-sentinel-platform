@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -19,9 +19,15 @@ export class NotificationsService {
     });
   }
 
-  async markAsRead(id: string) {
+  async markAsRead(id: string, userId: string) {
+    const notification = await this.prisma.notification.findFirst({
+      where: { id, userId },
+      select: { id: true },
+    });
+    if (!notification) throw new NotFoundException('Notification not found');
+
     return this.prisma.notification.update({
-      where: { id },
+      where: { id: notification.id },
       data: { read: true },
     });
   }
@@ -33,10 +39,17 @@ export class NotificationsService {
     });
   }
 
-  async create(data: any) {
+  async create(data: any, organizationId: string, requesterUserId: string) {
+    const userId = data.userId || requesterUserId;
+    const recipient = await this.prisma.user.findFirst({
+      where: { id: userId, organizationId },
+      select: { id: true },
+    });
+    if (!recipient) throw new NotFoundException('Notification recipient not found');
+
     return this.prisma.notification.create({
       data: {
-        userId: data.userId,
+        userId: recipient.id,
         title: data.title,
         message: data.message,
         severity: data.severity || 'MEDIUM',

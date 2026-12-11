@@ -7,7 +7,7 @@ async function main() {
   if (!asset) return console.log('No asset found. Run main seed first.');
 
   const sensorTypes = [
-    { type: 'TEMPERATURE', unit: '°C', threshold: 80 },
+    { type: 'TEMPERATURE', unit: 'Â°C', threshold: 80 },
     { type: 'PRESSURE', unit: 'PSI', threshold: 150 },
     { type: 'VIBRATION', unit: 'mm/s', threshold: 10 },
   ];

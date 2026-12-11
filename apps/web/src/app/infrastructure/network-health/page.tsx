@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -24,7 +24,7 @@ export default function NetworkHealthPage() {
 
     const fetchData = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/infrastructure/network-health', {
+        const res = await axios.get('/infrastructure/network-health', {
           headers: { Authorization: 'Bearer ' + token }
         });
         setData(res.data);

@@ -1,0 +1,38 @@
+{
+  "id": "subchat-7ba0a836-823d-4dd3-b244-056d4b058c52",
+  "title": "Subchat",
+  "model": "google_gemini/gemini-3.8-flash",
+  "mode": "agent",
+  "tool_use": "none",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Chat conversation:\nuser: hi\n\n\n\n\nSummarize this chat in 2-5 words. Avoid generic terms. Write only the title, nothing else.\n"
+    },
+    {
+      "message_id": "c0d197bb-77f1-45c0-9baf-b7d445b9e79b",
+      "role": "assistant",
+      "content": "Initial Greeting",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 33,
+        "completion_tokens": 2,
+        "total_tokens": 35
+      }
+    }
+  ],
+  "created_at": "2026-12-11T06:23:44.915853300+00:00",
+  "boost_reasoning": false,
+  "checkpoints_enabled": true,
+  "context_tokens_cap": 128000,
+  "auto_compression_cap": 115200,
+  "auto_compression_cap_pending": false,
+  "include_project_info": true,
+  "isTitleGenerated": false,
+  "auto_approve_editing_tools": false,
+  "auto_approve_dangerous_commands": false,
+  "autonomous_no_confirm": false,
+  "link_type": "internal:title_generation",
+  "root_chat_id": "2a760289-8a7a-41bc-8aad-21620a7d9d00",
+  "updated_at": "2026-12-11T06:23:54.176891100+00:00"
+}

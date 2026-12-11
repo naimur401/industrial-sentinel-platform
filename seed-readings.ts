@@ -8,8 +8,10 @@ async function main() {
 
   for (const sensor of sensors) {
     const threshold = sensor.threshold || 100;
+    const sensorType = sensor.sensorType.trim().toUpperCase();
+    const deviation = sensorType === 'VIBRATION' ? 3 : 20;
     for (let i = 0; i < 24; i++) {
-      const value = threshold + (Math.random() * 40 - 20);
+      const value = Math.max(0, threshold + (Math.random() * deviation * 2 - deviation));
       const time = new Date();
       time.setHours(time.getHours() - i);
 

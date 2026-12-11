@@ -28,7 +28,7 @@ export default function AssetsPage() {
 
     const fetchAssets = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/assets', {
+        const res = await axios.get('/assets', {
           headers: { Authorization: 'Bearer ' + token }
         });
         setAssets(res.data);

@@ -1,37 +1,39 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class MaintenanceService {
   constructor(private prisma: PrismaService) {}
 
-  async findAll() {
+  async findAll(organizationId: string) {
     const orders = await this.prisma.maintenanceOrder.findMany({
+      where: { asset: { is: { facility: { is: { organizationId } } } } },
+      include: { asset: true },
       orderBy: { createdAt: 'desc' },
     });
-
-    // Manually fetch asset for each order
-    const ordersWithAssets = await Promise.all(
-      orders.map(async (order) => {
-        const asset = await this.prisma.asset.findUnique({
-          where: { id: order.assetId },
-        });
-        return { ...order, asset };
-      })
-    );
-
-    return ordersWithAssets;
+    return orders;
   }
 
-  async getStats() {
-    const total = await this.prisma.maintenanceOrder.count();
-    const open = await this.prisma.maintenanceOrder.count({ where: { status: 'OPEN' } });
-    const inProgress = await this.prisma.maintenanceOrder.count({ where: { status: 'IN_PROGRESS' } });
-    const completed = await this.prisma.maintenanceOrder.count({ where: { status: 'COMPLETED' } });
+  async getStats(organizationId: string) {
+    const where = { asset: { is: { facility: { is: { organizationId } } } } };
+    const total = await this.prisma.maintenanceOrder.count({ where });
+    const open = await this.prisma.maintenanceOrder.count({ where: { ...where, status: 'OPEN' } });
+    const inProgress = await this.prisma.maintenanceOrder.count({
+      where: { ...where, status: 'IN_PROGRESS' },
+    });
+    const completed = await this.prisma.maintenanceOrder.count({
+      where: { ...where, status: 'COMPLETED' },
+    });
     return { total, open, inProgress, completed };
   }
 
-  async create(data: any) {
+  async create(data: any, organizationId: string) {
+    const asset = await this.prisma.asset.findFirst({
+      where: { id: data.assetId, facility: { is: { organizationId } } },
+      select: { id: true },
+    });
+    if (!asset) throw new NotFoundException('Asset not found');
+
     return this.prisma.maintenanceOrder.create({
       data: {
         assetId: data.assetId,
@@ -45,13 +47,19 @@ export class MaintenanceService {
     });
   }
 
-  async updateStatus(id: string, status: string) {
+  async updateStatus(id: string, status: string, organizationId: string) {
     const updateData: any = { status };
     if (status === 'COMPLETED') {
       updateData.completedAt = new Date();
     }
+    const order = await this.prisma.maintenanceOrder.findFirst({
+      where: { id, asset: { is: { facility: { is: { organizationId } } } } },
+      select: { id: true },
+    });
+    if (!order) throw new NotFoundException('Maintenance order not found');
+
     return this.prisma.maintenanceOrder.update({
-      where: { id },
+      where: { id: order.id },
       data: updateData,
     });
   }

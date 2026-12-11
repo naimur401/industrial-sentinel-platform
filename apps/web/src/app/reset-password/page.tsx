@@ -1,11 +1,11 @@
-﻿'use client';
+'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import axios from 'axios';
 import { ArrowLeft, Lock, CheckCircle, Shield } from 'lucide-react';
 
-export default function ResetPasswordPage() {
+function ResetPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get('token') || '';
@@ -26,7 +26,7 @@ export default function ResetPasswordPage() {
     setError('');
 
     try {
-      await axios.post('http://localhost:3000/auth/reset-password', { token, newPassword });
+      await axios.post('/auth/reset-password', { token, newPassword });
       setSuccess(true);
       setTimeout(() => router.push('/login'), 3000);
     } catch (err: any) {
@@ -88,5 +88,13 @@ export default function ResetPasswordPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ResetPasswordPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
+      <ResetPasswordForm />
+    </Suspense>
   );
 }

@@ -1,7 +1,9 @@
-import { Controller, Get, Post, Patch, Param, Body } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Param, Body, UseGuards } from '@nestjs/common';
 import { ZeroTrustService } from './zero-trust.service';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('zero-trust')
+@UseGuards(JwtAuthGuard)
 export class ZeroTrustController {
   constructor(private readonly zeroTrustService: ZeroTrustService) {}
 

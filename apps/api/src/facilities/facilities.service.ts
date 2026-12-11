@@ -5,8 +5,9 @@ import { PrismaService } from '../prisma/prisma.service';
 export class FacilitiesService {
   constructor(private prisma: PrismaService) {}
 
-  async findAll() {
+  async findAll(organizationId: string) {
     return this.prisma.facility.findMany({
+      where: { organizationId },
       include: {
         _count: {
           select: {
@@ -20,13 +21,10 @@ export class FacilitiesService {
     });
   }
 
-  async create(data: any) {
-    const org = await this.prisma.organization.findFirst();
-    if (!org) throw new Error('No organization found');
-
+  async create(data: any, organizationId: string) {
     return this.prisma.facility.create({
       data: {
-        organizationId: org.id,
+        organizationId,
         name: data.name,
         location: data.location,
         status: 'ACTIVE',

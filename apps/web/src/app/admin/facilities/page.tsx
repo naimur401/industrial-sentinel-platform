@@ -29,7 +29,7 @@ export default function FacilityManagementPage() {
 
     const fetchFacilities = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/facilities', {
+        const res = await axios.get('/facilities', {
           headers: { Authorization: 'Bearer ' + token }
         });
         setFacilities(res.data);
@@ -48,11 +48,11 @@ export default function FacilityManagementPage() {
     setSubmitting(true);
     try {
       const token = Cookies.get('token');
-      await axios.post('http://localhost:3000/facilities', formData, {
+      await axios.post('/facilities', formData, {
         headers: { Authorization: 'Bearer ' + token }
       });
       
-      const res = await axios.get('http://localhost:3000/facilities', { 
+      const res = await axios.get('/facilities', { 
         headers: { Authorization: 'Bearer ' + token } 
       });
       setFacilities(res.data);

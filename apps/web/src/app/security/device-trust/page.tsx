@@ -22,7 +22,7 @@ export default function DeviceTrustPage() {
   const fetchDevices = async () => {
     try {
       const token = Cookies.get('token');
-      const res = await axios.get('http://localhost:3000/zero-trust/devices', {
+      const res = await axios.get('/zero-trust/devices', {
         headers: { Authorization: 'Bearer ' + token }
       });
       setDevices(res.data);
@@ -42,7 +42,7 @@ export default function DeviceTrustPage() {
   const handleTrustChange = async (id: string, status: string) => {
     try {
       const token = Cookies.get('token');
-      await axios.patch('http://localhost:3000/zero-trust/devices/' + id + '/trust',
+      await axios.patch('/zero-trust/devices/' + id + '/trust',
         { trustStatus: status },
         { headers: { Authorization: 'Bearer ' + token } }
       );

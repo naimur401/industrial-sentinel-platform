@@ -22,9 +22,9 @@ export default function MaintenancePage() {
     try {
       const token = Cookies.get('token');
       const [ordersRes, assetsRes, statsRes] = await Promise.all([
-        axios.get('http://localhost:3000/maintenance', { headers: { Authorization: 'Bearer ' + token } }),
-        axios.get('http://localhost:3000/assets', { headers: { Authorization: 'Bearer ' + token } }),
-        axios.get('http://localhost:3000/maintenance/stats', { headers: { Authorization: 'Bearer ' + token } }),
+        axios.get('/maintenance', { headers: { Authorization: 'Bearer ' + token } }),
+        axios.get('/assets', { headers: { Authorization: 'Bearer ' + token } }),
+        axios.get('/maintenance/stats', { headers: { Authorization: 'Bearer ' + token } }),
       ]);
       setOrders(ordersRes.data);
       setAssets(assetsRes.data);
@@ -49,7 +49,7 @@ export default function MaintenancePage() {
     setSubmitting(true);
     try {
       const token = Cookies.get('token');
-      await axios.post('http://localhost:3000/maintenance', formData, {
+      await axios.post('/maintenance', formData, {
         headers: { Authorization: 'Bearer ' + token }
       });
       await fetchData();
@@ -65,7 +65,7 @@ export default function MaintenancePage() {
   const handleStatusChange = async (id: string, status: string) => {
     try {
       const token = Cookies.get('token');
-      await axios.patch('http://localhost:3000/maintenance/' + id + '/status', { status }, {
+      await axios.patch('/maintenance/' + id + '/status', { status }, {
         headers: { Authorization: 'Bearer ' + token }
       });
       await fetchData();

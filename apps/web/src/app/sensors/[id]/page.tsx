@@ -23,14 +23,14 @@ function SensorDetailsContent() {
 
     const fetchSensor = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/sensors', {
+        const res = await axios.get('/sensors', {
           headers: { Authorization: 'Bearer ' + token }
         });
         const foundSensor = res.data.find((s: any) => s.id === params.id);
         setSensor(foundSensor);
 
         if (foundSensor) {
-          const readingsRes = await axios.get('http://localhost:3000/sensors/' + foundSensor.id + '/readings', {
+          const readingsRes = await axios.get('/sensors/' + foundSensor.id + '/readings', {
             headers: { Authorization: 'Bearer ' + token }
           });
           setReadings(readingsRes.data.reverse());

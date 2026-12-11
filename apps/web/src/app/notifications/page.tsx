@@ -16,7 +16,7 @@ export default function NotificationsPage() {
   const fetchNotifications = async () => {
     try {
       const token = Cookies.get('token');
-      const res = await axios.get('http://localhost:3000/notifications', {
+      const res = await axios.get('/notifications', {
         headers: { Authorization: 'Bearer ' + token }
       });
       setNotifications(res.data);
@@ -43,7 +43,7 @@ export default function NotificationsPage() {
   const handleMarkRead = async (id: string) => {
     try {
       const token = Cookies.get('token');
-      await axios.patch('http://localhost:3000/notifications/' + id + '/read', {}, {
+      await axios.patch('/notifications/' + id + '/read', {}, {
         headers: { Authorization: 'Bearer ' + token }
       });
       fetchNotifications();
@@ -55,7 +55,7 @@ export default function NotificationsPage() {
   const handleMarkAllRead = async () => {
     try {
       const token = Cookies.get('token');
-      await axios.patch('http://localhost:3000/notifications/mark-all-read', {}, {
+      await axios.patch('/notifications/mark-all-read', {}, {
         headers: { Authorization: 'Bearer ' + token }
       });
       fetchNotifications();

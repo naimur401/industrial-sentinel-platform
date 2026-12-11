@@ -5,8 +5,9 @@ import { PrismaService } from '../prisma/prisma.service';
 export class ReportsService {
   constructor(private prisma: PrismaService) {}
 
-  async getAssetReport() {
+  async getAssetReport(organizationId: string) {
     const assets = await this.prisma.asset.findMany({
+      where: { facility: { is: { organizationId } } },
       include: {
         facility: true,
         predictions: {
@@ -20,31 +21,37 @@ export class ReportsService {
     return assets;
   }
 
-  async getIncidentReport() {
+  async getIncidentReport(organizationId: string) {
     const incidents = await this.prisma.incident.findMany({
+      where: { facility: { is: { organizationId } } },
       include: { facility: true },
       orderBy: { createdAt: 'desc' },
     });
     return incidents;
   }
 
-  async getSecurityReport() {
+  async getSecurityReport(organizationId: string) {
     const threats = await this.prisma.threatEvent.findMany({
+      where: { organizationId },
       orderBy: { createdAt: 'desc' },
     });
     return threats;
   }
 
-  async getInfrastructureReport() {
+  async getInfrastructureReport(_organizationId: string) {
     // Placeholder: Will be connected to real server metrics later
     return [];
   }
 
-  async getSummary() {
-    const totalAssets = await this.prisma.asset.count();
-    const totalIncidents = await this.prisma.incident.count();
-    const totalThreats = await this.prisma.threatEvent.count();
-    const totalFacilities = await this.prisma.facility.count();
+  async getSummary(organizationId: string) {
+    const totalAssets = await this.prisma.asset.count({
+      where: { facility: { is: { organizationId } } },
+    });
+    const totalIncidents = await this.prisma.incident.count({
+      where: { facility: { is: { organizationId } } },
+    });
+    const totalThreats = await this.prisma.threatEvent.count({ where: { organizationId } });
+    const totalFacilities = await this.prisma.facility.count({ where: { organizationId } });
 
     return {
       totalAssets,

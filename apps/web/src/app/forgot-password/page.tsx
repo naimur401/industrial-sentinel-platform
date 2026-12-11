@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -18,7 +18,7 @@ export default function ForgotPasswordPage() {
     setError('');
 
     try {
-      await axios.post('http://localhost:3000/auth/forgot-password', { email });
+      await axios.post('/auth/forgot-password', { email });
       setSent(true);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to send reset link');

@@ -2,7 +2,7 @@ import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
-import * as crypto from 'crypto';
+import { jwtSecret } from './jwt-auth.guard';
 
 @Injectable()
 export class AuthService {
@@ -12,6 +12,7 @@ export class AuthService {
   ) {}
 
   async validateUser(email: string, pass: string): Promise<any> {
+    if (typeof email !== 'string' || typeof pass !== 'string') return null;
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (user && await bcrypt.compare(pass, user.passwordHash)) {
       const { passwordHash, ...result } = user;
@@ -55,10 +56,11 @@ export class AuthService {
   }
 
   async changePassword(userId: string, oldPassword: string, newPassword: string) {
+    this.checkNewPassword(newPassword);
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new UnauthorizedException('User not found');
 
-    const isValid = await bcrypt.compare(oldPassword, user.passwordHash);
+    const isValid = await bcrypt.compare(String(oldPassword ?? ''), user.passwordHash);
     if (!isValid) throw new BadRequestException('Current password is incorrect');
 
     const newHash = await bcrypt.hash(newPassword, 10);
@@ -71,26 +73,45 @@ export class AuthService {
   }
 
   async forgotPassword(email: string) {
+    if (typeof email !== 'string' || !email) throw new BadRequestException('Email is required');
     const user = await this.prisma.user.findUnique({ where: { email } });
-    if (!user) throw new BadRequestException('User not found');
 
-    // Generate reset token (in production, store this in DB with expiry and send email)
-    const resetToken = crypto.randomBytes(32).toString('hex');
+    if (user) {
+      // The key includes the current password hash, so the link stops working after one use.
+      const token = this.jwtService.sign(
+        { sub: user.id },
+        { secret: jwtSecret() + user.passwordHash, expiresIn: '15m' },
+      );
+      // No email service yet: show the link in the server console, never in production.
+      if (process.env.NODE_ENV !== 'production') {
+        console.log(`Password reset link: http://localhost:3001/reset-password?token=${token}`);
+      }
+    }
 
-    return {
-      message: 'Password reset link sent to your email',
-      resetToken: resetToken, // In production, DO NOT return this. Send via email instead.
-    };
+    // Same answer for known and unknown emails.
+    return { message: 'If the email exists, a reset link has been sent' };
   }
 
   async resetPassword(token: string, newPassword: string) {
-    // In production, verify the token against DB with expiry
-    if (!token || token.length < 32) throw new BadRequestException('Invalid or expired token');
+    const invalid = () => new BadRequestException('Invalid or expired token');
+    this.checkNewPassword(newPassword);
+    if (typeof token !== 'string') throw invalid();
+
+    const decoded: any = this.jwtService.decode(token);
+    if (typeof decoded?.sub !== 'string') throw invalid();
+
+    const user = await this.prisma.user.findUnique({ where: { id: decoded.sub } });
+    if (!user) throw invalid();
+
+    try {
+      this.jwtService.verify(token, { secret: jwtSecret() + user.passwordHash });
+    } catch {
+      throw invalid();
+    }
 
     const newHash = await bcrypt.hash(newPassword, 10);
-    // In production, find user by token and update
-    // For demo, update the first user
-    await this.prisma.user.updateMany({
+    await this.prisma.user.update({
+      where: { id: user.id },
       data: { passwordHash: newHash },
     });
 
@@ -101,8 +122,7 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new UnauthorizedException('User not found');
 
-    // In production, verify TOTP code using speakeasy or otplib
-    // For demo, accept code '123456'
+    // TODO: still a demo check. Real TOTP comes in the next step.
     if (code !== '123456') {
       throw new UnauthorizedException('Invalid MFA code');
     }
@@ -111,5 +131,11 @@ export class AuthService {
       message: 'MFA verified successfully',
       verified: true,
     };
+  }
+
+  private checkNewPassword(password: string) {
+    if (typeof password !== 'string' || password.length < 8) {
+      throw new BadRequestException('Password must be at least 8 characters');
+    }
   }
 }

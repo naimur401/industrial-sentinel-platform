@@ -1,10 +1,16 @@
 RUL Prediction Model Evaluation
 ================================
 Algorithm: XGBoost
-Training Samples: 3200
-Testing Samples: 800
-Features: ['temperature', 'vibration', 'pressure']
+Split: GroupShuffleSplit by engine_id (80/20)
+Training engines: 16
+Testing engines: 4
+Training samples: 3200
+Testing samples: 800
+Features and units:
+  temperature: °C
+  vibration: mm/s
+  pressure: PSI
 
-MAE:  12.44
-RMSE: 16.76
-R2:   0.9188
+MAE:  15.52
+RMSE: 20.51
+R2:   0.8738

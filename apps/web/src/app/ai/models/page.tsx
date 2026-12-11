@@ -37,7 +37,7 @@ export default function ModelRegistryPage() {
   const fetchModels = async () => {
     try {
       const token = Cookies.get('token');
-      const res = await axios.get('http://localhost:3000/models', {
+      const res = await axios.get('/models', {
         headers: { Authorization: 'Bearer ' + token }
       });
       setModels(res.data);
@@ -59,7 +59,7 @@ export default function ModelRegistryPage() {
     setSubmitting(true);
     try {
       const token = Cookies.get('token');
-      await axios.post('http://localhost:3000/models', formData, {
+      await axios.post('/models', formData, {
         headers: { Authorization: 'Bearer ' + token }
       });
       await fetchModels();
@@ -75,7 +75,7 @@ export default function ModelRegistryPage() {
   const handleDeploy = async (id) => {
     try {
       const token = Cookies.get('token');
-      await axios.patch('http://localhost:3000/models/' + id + '/status', { status: 'DEPLOYED' }, {
+      await axios.patch('/models/' + id + '/status', { status: 'DEPLOYED' }, {
         headers: { Authorization: 'Bearer ' + token }
       });
       await fetchModels();

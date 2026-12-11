@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -26,10 +26,10 @@ export default function AnalyticsDashboardPage() {
       try {
         const headers = { Authorization: 'Bearer ' + token };
         const [ahRes, isRes, ttRes, mcRes] = await Promise.all([
-          axios.get('http://localhost:3000/analytics/asset-health', { headers }),
-          axios.get('http://localhost:3000/analytics/incident-stats', { headers }),
-          axios.get('http://localhost:3000/analytics/threat-trend', { headers }),
-          axios.get('http://localhost:3000/analytics/maintenance-costs', { headers }),
+          axios.get('/analytics/asset-health', { headers }),
+          axios.get('/analytics/incident-stats', { headers }),
+          axios.get('/analytics/threat-trend', { headers }),
+          axios.get('/analytics/maintenance-costs', { headers }),
         ]);
         setAssetHealth(ahRes.data);
         setIncidentStats(isRes.data);
@@ -51,6 +51,7 @@ export default function AnalyticsDashboardPage() {
     { name: 'Healthy', value: assetHealth.healthy },
     { name: 'At Risk', value: assetHealth.atRisk },
     { name: 'Critical', value: assetHealth.critical },
+    { name: 'Unassessed', value: assetHealth.unassessed },
   ] : [];
 
   const severityData = incidentStats?.bySeverity?.map((s) => ({ name: s.severity, value: s._count })) || [];
@@ -65,7 +66,7 @@ export default function AnalyticsDashboardPage() {
       </header>
 
       <main className="p-6 space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
           <div className="p-6 bg-slate-900 rounded-xl border border-slate-800">
             <div className="flex items-center space-x-3 mb-2">
               <div className="p-2 bg-green-500/10 rounded-lg">
@@ -92,6 +93,15 @@ export default function AnalyticsDashboardPage() {
               <p className="text-sm text-slate-400">Critical</p>
             </div>
             <p className="text-3xl font-bold text-white">{assetHealth?.critical || 0}</p>
+          </div>
+          <div className="p-6 bg-slate-900 rounded-xl border border-slate-800">
+            <div className="flex items-center space-x-3 mb-2">
+              <div className="p-2 bg-slate-500/10 rounded-lg">
+                <AlertTriangle className="w-5 h-5 text-slate-400" />
+              </div>
+              <p className="text-sm text-slate-400">Unassessed</p>
+            </div>
+            <p className="text-3xl font-bold text-white">{assetHealth?.unassessed || 0}</p>
           </div>
           <div className="p-6 bg-slate-900 rounded-xl border border-slate-800">
             <div className="flex items-center space-x-3 mb-2">

@@ -87,6 +87,7 @@ model Organization {
   users      User[]
   roles      Role[]
   facilities Facility[]
+  threatEvents ThreatEvent[]
 
   @@map("organizations")
 }
@@ -200,8 +201,8 @@ model Prediction {
   id                   String   @id @default(uuid()) @db.Uuid
   assetId              String   @map("asset_id") @db.Uuid
   remainingUsefulLife  Float    @map("remaining_useful_life")
-  failureProbability   Float    @map("failure_probability")
-  confidence           Float
+  failureProbability   Float?   @map("failure_probability")
+  confidence           Float?
   recommendation       String
   createdAt            DateTime @default(now()) @map("created_at")
 
@@ -231,6 +232,7 @@ model Incident {
 
 model ThreatEvent {
   id            String         @id @default(uuid()) @db.Uuid
+  organizationId String?        @map("organization_id") @db.Uuid
   sourceIp      String         @map("source_ip")
   destinationIp String         @map("destination_ip")
   eventType     String         @map("event_type")
@@ -239,6 +241,9 @@ model ThreatEvent {
   description   String?
   createdAt     DateTime       @default(now()) @map("created_at")
 
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
   @@map("threat_events")
 }
 

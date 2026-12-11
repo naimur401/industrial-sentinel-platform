@@ -5,35 +5,42 @@ import { PrismaService } from '../prisma/prisma.service';
 export class SecurityService {
   constructor(private prisma: PrismaService) {}
 
-  async getAllThreats() {
+  async getAllThreats(organizationId: string) {
     return this.prisma.threatEvent.findMany({
+      where: { organizationId },
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async getStats() {
-    const totalThreats = await this.prisma.threatEvent.count();
-    const criticalThreats = await this.prisma.threatEvent.count({ where: { severity: 'CRITICAL' } });
-    const activeThreats = await this.prisma.threatEvent.count({ where: { status: 'NEW' } });
+  async getStats(organizationId: string) {
+    const totalThreats = await this.prisma.threatEvent.count({ where: { organizationId } });
+    const criticalThreats = await this.prisma.threatEvent.count({
+      where: { organizationId, severity: 'CRITICAL' },
+    });
+    const activeThreats = await this.prisma.threatEvent.count({
+      where: { organizationId, status: 'NEW' },
+    });
     return { totalThreats, criticalThreats, activeThreats };
   }
 
-  async findOne(id: string) {
-    const threat = await this.prisma.threatEvent.findUnique({ where: { id } });
+  async findOne(id: string, organizationId: string) {
+    const threat = await this.prisma.threatEvent.findFirst({ where: { id, organizationId } });
     if (!threat) throw new NotFoundException('Threat not found');
     return threat;
   }
 
-  async updateStatus(id: string, status: string) {
+  async updateStatus(id: string, status: string, organizationId: string) {
+    const threat = await this.findOne(id, organizationId);
     return this.prisma.threatEvent.update({
-      where: { id },
+      where: { id: threat.id },
       data: { status: status as any },
     });
   }
 
-  async updateNotes(id: string, notes: string) {
+  async updateNotes(id: string, notes: string, organizationId: string) {
+    const threat = await this.findOne(id, organizationId);
     return this.prisma.threatEvent.update({
-      where: { id },
+      where: { id: threat.id },
       data: { description: notes },
     });
   }

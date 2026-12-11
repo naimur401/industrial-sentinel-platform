@@ -5,30 +5,39 @@ import { PrismaService } from '../prisma/prisma.service';
 export class AssetsService {
   constructor(private prisma: PrismaService) {}
 
-  async findAll() {
+  async findAll(organizationId: string) {
     return this.prisma.asset.findMany({
+      where: { facility: { is: { organizationId } } },
       include: { facility: true },
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async getStats() {
-    const totalAssets = await this.prisma.asset.count();
-    const totalFacilities = await this.prisma.facility.count();
+  async getStats(organizationId: string) {
+    const totalAssets = await this.prisma.asset.count({
+      where: { facility: { is: { organizationId } } },
+    });
+    const totalFacilities = await this.prisma.facility.count({ where: { organizationId } });
     return { totalAssets, totalFacilities };
   }
 
-  async findOne(id: string) {
-    const asset = await this.prisma.asset.findUnique({
-      where: { id },
+  async findOne(id: string, organizationId: string) {
+    const asset = await this.prisma.asset.findFirst({
+      where: { id, facility: { is: { organizationId } } },
       include: { facility: true },
     });
     if (!asset) throw new NotFoundException('Asset not found');
     return asset;
   }
 
-  async create(data: any) {
-    const facility = await this.prisma.facility.findFirst();
+  async create(data: any, organizationId: string) {
+    const facility = await this.prisma.facility.findFirst({
+      where: {
+        organizationId,
+        ...(typeof data.facilityId === 'string' ? { id: data.facilityId } : {}),
+      },
+      orderBy: { createdAt: 'asc' },
+    });
     if (!facility) throw new NotFoundException('No facility found. Run seed first.');
 
     return this.prisma.asset.create({
@@ -43,24 +52,28 @@ export class AssetsService {
     });
   }
 
-  async getCriticalityDistribution() {
+  async getCriticalityDistribution(organizationId: string) {
     const assets = await this.prisma.asset.groupBy({
       by: ['criticality'],
       _count: true,
+      where: { facility: { is: { organizationId } } },
     });
     return assets;
   }
 
-  async getRecentActivity() {
+  async getRecentActivity(organizationId: string) {
     const recentIncidents = await this.prisma.incident.findMany({
+      where: { facility: { is: { organizationId } } },
       take: 3,
       orderBy: { createdAt: 'desc' },
     });
     const recentThreats = await this.prisma.threatEvent.findMany({
+      where: { organizationId },
       take: 3,
       orderBy: { createdAt: 'desc' },
     });
     const recentMaintenance = await this.prisma.maintenanceOrder.findMany({
+      where: { asset: { is: { facility: { is: { organizationId } } } } },
       take: 3,
       orderBy: { createdAt: 'desc' },
     });
@@ -72,8 +85,9 @@ export class AssetsService {
     };
   }
 
-  async getAIRiskSummary() {
+  async getAIRiskSummary(organizationId: string) {
     const predictions = await this.prisma.prediction.findMany({
+      where: { asset: { is: { facility: { is: { organizationId } } } } },
       orderBy: { createdAt: 'desc' },
       take: 10,
       include: { asset: true },
@@ -93,8 +107,11 @@ export class AssetsService {
     };
   }
 
-  async update(id: string, data: any) {
-    const asset = await this.prisma.asset.findUnique({ where: { id } });
+  async update(id: string, data: any, organizationId: string) {
+    const asset = await this.prisma.asset.findFirst({
+      where: { id, facility: { is: { organizationId } } },
+      select: { id: true },
+    });
     if (!asset) throw new NotFoundException('Asset not found');
 
     return this.prisma.asset.update({

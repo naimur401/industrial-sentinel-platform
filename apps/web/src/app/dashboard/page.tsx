@@ -54,10 +54,10 @@ export default function DashboardPage() {
       try {
         const headers = { Authorization: 'Bearer ' + token };
         const [statsRes, critRes, activityRes, aiRes] = await Promise.all([
-          axios.get('http://localhost:3000/assets/stats', { headers }),
-          axios.get('http://localhost:3000/assets/criticality-distribution', { headers }),
-          axios.get('http://localhost:3000/assets/recent-activity', { headers }),
-          axios.get('http://localhost:3000/assets/ai-risk-summary', { headers }),
+          axios.get('/assets/stats', { headers }),
+          axios.get('/assets/criticality-distribution', { headers }),
+          axios.get('/assets/recent-activity', { headers }),
+          axios.get('/assets/ai-risk-summary', { headers }),
         ]);
         
         setStats(statsRes.data);

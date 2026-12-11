@@ -30,7 +30,7 @@ export default function MFAPage() {
     setError('');
 
     try {
-      await axios.post('http://localhost:3000/auth/verify-mfa', { userId, code });
+      await axios.post('/auth/verify-mfa', { userId, code });
       setSuccess(true);
       Cookies.remove('pending_mfa_user');
       setTimeout(() => router.push('/dashboard'), 2000);

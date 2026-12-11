@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -31,7 +31,7 @@ export default function ModelDetailsPage() {
 
     const fetchModel = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/models/' + params.id, {
+        const res = await axios.get('/models/' + params.id, {
           headers: { Authorization: 'Bearer ' + token }
         });
         setModel(res.data);

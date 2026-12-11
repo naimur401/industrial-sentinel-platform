@@ -27,7 +27,7 @@ export default function ReportsPage() {
 
     const fetchSummary = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/reports/summary', {
+        const res = await axios.get('/reports/summary', {
           headers: { Authorization: 'Bearer ' + token }
         });
         setSummary(res.data);
@@ -61,7 +61,7 @@ export default function ReportsPage() {
     setGenerating(type);
     try {
       const token = Cookies.get('token');
-      const res = await axios.get('http://localhost:3000/reports/' + type, {
+      const res = await axios.get('/reports/' + type, {
         headers: { Authorization: 'Bearer ' + token }
       });
       downloadCSV(res.data, type + '-report');

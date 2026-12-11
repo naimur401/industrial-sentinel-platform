@@ -1,16 +1,24 @@
-FROM node:20-alpine
+FROM node:20-alpine AS build
 
 WORKDIR /app
 
 COPY package*.json ./
+RUN npm ci
 COPY prisma ./prisma/
+COPY tsconfig*.json nest-cli.json ./
+COPY src ./src
+RUN npx prisma generate && npm run build
 
-RUN npm install
+FROM node:20-alpine AS production
 
-COPY . .
+WORKDIR /app
 
-RUN npx prisma generate
+ENV NODE_ENV=production
+COPY package*.json ./
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY prisma ./prisma/
 
 EXPOSE 3000
 
-CMD ["npm", "run", "start:dev"]
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main"]

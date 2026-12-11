@@ -17,14 +17,32 @@ async function main() {
 
   // 2. Create Permissions
   const permissionsData = [
+    { resource: 'ai', action: 'read' },
+    { resource: 'ai', action: 'create' },
+    { resource: 'analytics', action: 'read' },
     { resource: 'asset', action: 'read' },
     { resource: 'asset', action: 'create' },
     { resource: 'asset', action: 'update' },
     { resource: 'asset', action: 'delete' },
+    { resource: 'facility', action: 'read' },
+    { resource: 'facility', action: 'create' },
     { resource: 'incident', action: 'read' },
     { resource: 'incident', action: 'create' },
+    { resource: 'incident', action: 'update' },
+    { resource: 'maintenance', action: 'read' },
+    { resource: 'maintenance', action: 'create' },
+    { resource: 'maintenance', action: 'update' },
+    { resource: 'notification', action: 'read' },
+    { resource: 'notification', action: 'create' },
+    { resource: 'notification', action: 'update' },
+    { resource: 'report', action: 'read' },
+    { resource: 'security', action: 'read' },
+    { resource: 'security', action: 'update' },
+    { resource: 'sensor', action: 'read' },
+    { resource: 'sensor', action: 'create' },
     { resource: 'user', action: 'read' },
     { resource: 'user', action: 'create' },
+    { resource: 'user', action: 'update' },
   ];
 
   const permissions = [];

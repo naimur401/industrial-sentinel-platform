@@ -27,7 +27,7 @@ export default function PredictiveMaintenancePage() {
 
     const fetchAssets = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/assets', {
+        const res = await axios.get('/assets', {
           headers: { Authorization: 'Bearer ' + token }
         });
         setAssets(res.data);
@@ -45,7 +45,7 @@ export default function PredictiveMaintenancePage() {
     setPredicting(assetId);
     try {
       const token = Cookies.get('token');
-      await axios.post('http://localhost:3000/ai/predict/' + assetId, {}, {
+      await axios.post('/ai/predict/' + assetId, {}, {
         headers: { Authorization: 'Bearer ' + token }
       });
       router.push('/ai');

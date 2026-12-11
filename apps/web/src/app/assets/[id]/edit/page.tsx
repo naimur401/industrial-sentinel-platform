@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -27,7 +27,7 @@ export default function EditAssetPage() {
 
     const fetchAsset = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/assets/' + params.id, {
+        const res = await axios.get('/assets/' + params.id, {
           headers: { Authorization: 'Bearer ' + token }
         });
         const asset = res.data;
@@ -56,7 +56,7 @@ export default function EditAssetPage() {
 
     try {
       const token = Cookies.get('token');
-      await axios.patch('http://localhost:3000/assets/' + params.id, formData, {
+      await axios.patch('/assets/' + params.id, formData, {
         headers: { Authorization: 'Bearer ' + token }
       });
       router.push('/assets/' + params.id);

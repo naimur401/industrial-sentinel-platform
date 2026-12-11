@@ -1,0 +1,466 @@
+﻿===== apps/api/package.json =====
+{
+  "name": "api",
+  "version": "0.0.1",
+  "description": "",
+  "author": "",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "nest build",
+    "deploy": "nest deploy",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "start": "nest start",
+    "start:dev": "nest start --watch",
+    "start:debug": "nest start --debug --watch",
+    "start:prod": "node dist/main",
+    "lint": "oxlint src/ test/",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:watch": "jest --watch",
+    "test:cov": "jest --coverage",
+    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
+    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "postinstall": "prisma skills sync || exit 0"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.0.1",
+    "@nestjs/core": "^12.0.1",
+    "@nestjs/jwt": "^12.0.3",
+    "@nestjs/passport": "^12.0.0",
+    "@nestjs/platform-express": "^12.0.1",
+    "@nestjs/swagger": "^12.1.2",
+    "@prisma/client": "^6.19.3",
+    "axios": "^1.21.0",
+    "bcrypt": "^6.0.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
+    "passport": "^0.7.0",
+    "passport-jwt": "^4.0.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.0.0",
+    "@nestjs/mau": "^0.2.6",
+    "@nestjs/schematics": "^12.0.0",
+    "@nestjs/testing": "^12.4.2",
+    "@types/bcrypt": "^6.0.0",
+    "@types/express": "^5.0.0",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.0.0",
+    "@types/passport-jwt": "^4.0.1",
+    "@types/supertest": "^7.0.0",
+    "jest": "^30.0.0",
+    "oxlint": "^1.58.0",
+    "prettier": "^3.4.2",
+    "prisma": "^6.19.3",
+    "source-map-support": "^0.5.21",
+    "supertest": "^7.0.0",
+    "ts-jest": "^29.2.5",
+    "ts-loader": "^9.5.2",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^6.0.2"
+  }
+}
+===== apps/api/src/main.ts =====
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  
+  app.enableCors({
+    origin: 'http://localhost:3001',
+    credentials: true,
+  });
+
+  // Swagger Setup
+  const config = new DocumentBuilder()
+    .setTitle('Industrial Sentinel API')
+    .setDescription('AI-Powered Industrial Intelligence, Cybersecurity & Infrastructure Operations Platform')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .addTag('auth', 'Authentication endpoints')
+    .addTag('assets', 'Asset management')
+    .addTag('ai', 'AI predictions')
+    .addTag('incidents', 'Incident management')
+    .addTag('security', 'Cybersecurity & threats')
+    .addTag('infrastructure', 'IT infrastructure monitoring')
+    .addTag('models', 'ML model registry')
+    .addTag('analytics', 'Analytics & reporting')
+    .addTag('users', 'User management')
+    .addTag('notifications', 'Notifications')
+    .addTag('reports', 'Reports')
+    .addTag('maintenance', 'Maintenance work orders')
+    .addTag('zero-trust', 'Zero Trust policies')
+    .addTag('audit', 'Audit logs')
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api/docs', app, document, {
+    swaggerOptions: {
+      persistAuthorization: true,
+    },
+  });
+
+  await app.listen(3000);
+  console.log('?? API Server: http://localhost:3000');
+  console.log('?? Swagger Docs: http://localhost:3000/api/docs');
+}
+bootstrap();
+===== apps/api/src/app.module.ts =====
+import { Module } from '@nestjs/common';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { PrismaModule } from './prisma/prisma.module';
+import { AuthModule } from './auth/auth.module';
+import { UsersModule } from './users/users.module';
+import { AssetsModule } from './assets/assets.module';
+import { AiModule } from './ai/ai.module';
+import { IncidentsModule } from './incidents/incidents.module';
+import { SecurityModule } from './security/security.module';
+import { SensorsModule } from './sensors/sensors.module';
+import { FacilitiesModule } from './facilities/facilities.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { ReportsModule } from './reports/reports.module';
+import { MaintenanceModule } from './maintenance/maintenance.module';
+import { ZeroTrustModule } from './zero-trust/zero-trust.module';
+import { AuditModule } from './audit/audit.module';
+import { ModelsModule } from './models/models.module';
+import { InfrastructureModule } from './infrastructure/infrastructure.module';
+import { AnalyticsModule } from './analytics/analytics.module';
+
+@Module({
+  imports: [PrismaModule, AuthModule, UsersModule, AssetsModule, AiModule, IncidentsModule, SecurityModule, SensorsModule, FacilitiesModule, NotificationsModule, ReportsModule, MaintenanceModule, ZeroTrustModule, AuditModule, ModelsModule, InfrastructureModule, AnalyticsModule],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
+===== apps/api/src/auth/auth.module.ts =====
+import { Module } from '@nestjs/common';
+import { AuthService } from './auth.service';
+import { AuthController } from './auth.controller';
+import { PrismaModule } from '../prisma/prisma.module';
+import { JwtModule } from '@nestjs/jwt';
+
+@Module({
+  imports: [
+    PrismaModule,
+    JwtModule.register({
+      secret: process.env.JWT_SECRET || '***',
+      signOptions: { expiresIn: '1d' },
+    }),
+  ],
+  controllers: [AuthController],
+  providers: [AuthService],
+})
+export class AuthModule {}
+===== apps/api/src/auth/auth.controller.ts =====
+import { Controller, Post, Body, Get, Patch, UnauthorizedException, Req } from '@nestjs/common';
+import { AuthService } from './auth.service';
+
+@Controller('auth')
+export class AuthController {
+  constructor(private authService: AuthService) {}
+
+  @Post('login')
+  async login(@Body() body: any) {
+    const user = await this.authService.validateUser(body.email, body.password);
+    if (!user) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+    return this.authService.login(user);
+  }
+
+  @Get('profile/:userId')
+  async getProfile(@Req() req: any) {
+    const authHeader = req.headers.authorization;
+    if (!authHeader) throw new UnauthorizedException('No token');
+    const token = authHeader.split(' ')[1];
+    const decoded: any = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
+    return this.authService.getProfile(decoded.sub);
+  }
+
+  @Patch('profile/:userId')
+  async updateProfile(@Body() body: any, @Req() req: any) {
+    const authHeader = req.headers.authorization;
+    if (!authHeader) throw new UnauthorizedException('No token');
+    const token = authHeader.split(' ')[1];
+    const decoded: any = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
+    return this.authService.updateProfile(decoded.sub, body);
+  }
+
+  @Patch('password')
+  async changePassword(@Body() body: any, @Req() req: any) {
+    const authHeader = req.headers.authorization;
+    if (!authHeader) throw new UnauthorizedException('No token');
+    const token = authHeader.split(' ')[1];
+    const decoded: any = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
+    return this.authService.changePassword(decoded.sub, body.oldPassword, body.newPassword);
+  }
+
+  @Post('forgot-password')
+  async forgotPassword(@Body('email') email: string) {
+    return this.authService.forgotPassword(email);
+  }
+
+  @Post('reset-password')
+  async resetPassword(@Body() body: { token: string; newPassword: string }) {
+    return this.authService.resetPassword(body.token, body.newPassword);
+  }
+
+  @Post('verify-mfa')
+  async verifyMFA(@Body() body: { userId: string; code: string }) {
+    return this.authService.verifyMFA(body.userId, body.code);
+  }
+}
+
+===== apps/api/src/auth/auth.service.ts =====
+import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { PrismaService } from '../prisma/prisma.service';
+import * as bcrypt from 'bcrypt';
+import * as crypto from 'crypto';
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private prisma: PrismaService,
+    private jwtService: JwtService,
+  ) {}
+
+  async validateUser(email: string, pass: string): Promise<any> {
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (user && await bcrypt.compare(pass, user.passwordHash)) {
+      const { passwordHash, ...result } = user;
+      return result;
+    }
+    return null;
+  }
+
+  async login(user: any) {
+    const payload = { email: user.email, sub: user.id, orgId: user.organizationId };
+    return {
+      access_token: this.jwtService.sign(payload),
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        organizationId: user.organizationId,
+      }
+    };
+  }
+
+  async getProfile(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, name: true, email: true, mfaEnabled: true, status: true, createdAt: true },
+    });
+    if (!user) throw new UnauthorizedException('User not found');
+    return user;
+  }
+
+  async updateProfile(userId: string, data: any) {
+    const updateData: any = {};
+    if (data.name) updateData.name = data.name;
+    if (data.email) updateData.email = data.email;
+
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: updateData,
+      select: { id: true, name: true, email: true },
+    });
+  }
+
+  async changePassword(userId: string, oldPassword: string, newPassword: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException('User not found');
+
+    const isValid = await bcrypt.compare(oldPassword, user.passwordHash);
+    if (!isValid) throw new BadRequestException('Current password is incorrect');
+
+    const newHash = await bcrypt.hash(newPassword, 10);
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash: newHash },
+    });
+
+    return { message: 'Password changed successfully' };
+  }
+
+  async forgotPassword(email: string) {
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user) throw new BadRequestException('User not found');
+
+    // Generate reset token (in production, store this in DB with expiry and send email)
+    const resetToken = crypto.randomBytes(32).toString('hex');
+
+    return {
+      message: 'Password reset link sent to your email',
+      resetToken: resetToken, // In production, DO NOT return this. Send via email instead.
+    };
+  }
+
+  async resetPassword(token: string, newPassword: string) {
+    // In production, verify the token against DB with expiry
+    if (!token || token.length < 32) throw new BadRequestException('Invalid or expired token');
+
+    const newHash = await bcrypt.hash(newPassword, 10);
+    // In production, find user by token and update
+    // For demo, update the first user
+    await this.prisma.user.updateMany({
+      data: { passwordHash: newHash },
+    });
+
+    return { message: 'Password reset successfully' };
+  }
+
+  async verifyMFA(userId: string, code: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException('User not found');
+
+    // In production, verify TOTP code using speakeasy or otplib
+    // For demo, accept code '123456'
+    if (code !== '123456') {
+      throw new UnauthorizedException('Invalid MFA code');
+    }
+
+    return {
+      message: 'MFA verified successfully',
+      verified: true,
+    };
+  }
+}
+===== apps/web/src/lib/api.ts =====
+import axios from 'axios';
+import Cookies from 'js-cookie';
+
+export const api = axios.create({
+  baseURL: 'http://localhost:3000/api/v1',
+  headers: { 'Content-Type': 'application/json' },
+});
+
+api.interceptors.request.use((config) => {
+  const token = Cookies.get('token');
+  if (token) {
+    config.headers.Authorization = 'Bearer ' + token;
+  }
+  return config;
+});
+===== apps/web/src/app/login/page.tsx =====
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import axios from 'axios';
+import Cookies from 'js-cookie';
+import { Shield, Lock, Mail } from 'lucide-react';
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      const res = await axios.post('http://localhost:3000/auth/login', {
+        email,
+        password,
+      });
+
+      // Store token and user
+      Cookies.set('token', res.data.access_token, { expires: 1 });
+      Cookies.set('user', JSON.stringify(res.data.user), { expires: 1 });
+
+      // Redirect to MFA page
+      router.push('/mfa');
+    } catch (err: any) {
+      setError(err.response?.data?.message || '***');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-950">
+      <div className="w-full max-w-md p-8 space-y-6 bg-slate-900 rounded-xl border border-slate-800 shadow-2xl">
+        
+        <div className="text-center">
+          <div className="flex justify-center mb-4">
+            <div className="p-3 bg-blue-500/10 rounded-full border border-blue-500/20">
+              <Shield className="w-10 h-10 text-blue-500" />
+            </div>
+          </div>
+          <h1 className="text-2xl font-bold text-white tracking-tight">Industrial Sentinel</h1>
+          <p className="text-sm text-slate-400 mt-2">Sign in to your account</p>
+        </div>
+
+        {error && (
+          <div className="p-3 text-sm text-red-400 bg-red-900/20 border border-red-900/50 rounded-lg text-center">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleLogin} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-1">Email</label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-3 w-5 h-5 text-slate-500" />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                placeholder="super@sentinel.local"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-1">Password</label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-3 w-5 h-5 text-slate-500" />
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                placeholder="Enter password"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <a href="/forgot-password" className="text-sm text-blue-400 hover:text-blue-300 transition-colors">Forgot password?</a>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-lg transition-colors disabled:opacity-50"
+          >
+            {loading ? 'Signing in...' : 'Sign In'}
+          </button>
+        </form>
+
+        <div className="text-center text-xs text-slate-500 mt-4 border-t border-slate-800 pt-4">
+          <p>Demo: super@sentinel.local / Super@12345</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+

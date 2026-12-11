@@ -1,10 +1,10 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-import random
+from pathlib import Path
+
 import joblib
 import numpy as np
-import os
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 
 app = FastAPI(title='Industrial Sentinel AI Service')
 
@@ -16,75 +16,81 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-MODEL_PATH = 'models/rul_model.joblib'
-rul_model = None
-if os.path.exists(MODEL_PATH):
-    rul_model = joblib.load(MODEL_PATH)
-    print("✅ Loaded trained RUL model")
-else:
-    print("⚠️ No trained model found. Using random fallback.")
+MODEL_PATH = Path(__file__).resolve().parent / 'models' / 'rul_model.joblib'
+rul_model = joblib.load(MODEL_PATH) if MODEL_PATH.exists() else None
+if rul_model is None:
+    print("No trained RUL model found.")
+
 
 class AssetData(BaseModel):
     asset_id: str
     asset_type: str
     criticality: str
+    temperature: float = Field(description='Temperature in degrees Celsius')
+    vibration: float = Field(description='Vibration in millimeters per second')
+    pressure: float = Field(description='Pressure in PSI')
+
 
 class SensorData(BaseModel):
     sensor_id: str
     value: float
-    threshold: float
+    threshold: float = Field(gt=0)
+
 
 class SensorRULData(BaseModel):
-    temperature: float
-    vibration: float
-    pressure: float
+    temperature: float = Field(description='Temperature in degrees Celsius')
+    vibration: float = Field(description='Vibration in millimeters per second')
+    pressure: float = Field(description='Pressure in PSI')
+
 
 @app.get('/')
 def read_root():
     return {'status': 'AI Service is running', 'model_loaded': rul_model is not None}
 
+
 @app.get('/health')
 def health_check():
-    return {'status': 'healthy', 'models_loaded': 1 if rul_model else 0}
+    loaded = rul_model is not None
+    return {'status': 'healthy' if loaded else 'degraded', 'models_loaded': int(loaded)}
+
+
+def predict_rul(temperature: float, vibration: float, pressure: float) -> int:
+    if rul_model is None:
+        raise HTTPException(status_code=503, detail='RUL model is not available')
+
+    features = np.array([[temperature, vibration, pressure]])
+    return max(int(rul_model.predict(features)[0]), 0)
+
 
 @app.post('/predict/rul')
-def predict_rul(data: AssetData):
-    if rul_model:
-        features = np.array([[620, 0.03, 130]])
-        rul_days = max(int(rul_model.predict(features)[0]), 0)
-    else:
-        rul_days = random.randint(10, 365)
-    
-    failure_prob = round(random.uniform(0.01, 0.95), 2)
+def predict_rul_for_asset(data: AssetData):
+    rul_days = predict_rul(data.temperature, data.vibration, data.pressure)
     return {
         'asset_id': data.asset_id,
         'remaining_useful_life_days': rul_days,
-        'failure_probability': failure_prob,
-        'confidence': 0.89 if rul_model else 0.85,
-        'recommendation': 'Schedule maintenance soon' if failure_prob > 0.6 else 'Asset is healthy',
-        'model': 'XGBoost v1.0' if rul_model else 'Demo'
+        'recommendation': 'Schedule maintenance soon' if rul_days < 30 else 'Asset is healthy',
+        'model': 'XGBoost',
     }
+
 
 @app.post('/predict/rul/from-sensors')
 def predict_rul_from_sensors(data: SensorRULData):
-    if not rul_model:
-        return {'error': 'Model not trained'}
-    
-    features = np.array([[data.temperature, data.vibration, data.pressure]])
-    rul_days = max(int(rul_model.predict(features)[0]), 0)
-    
     return {
-        'remaining_useful_life_days': rul_days,
-        'confidence': 0.89,
-        'model': 'XGBoost v1.0'
+        'remaining_useful_life_days': predict_rul(
+            data.temperature,
+            data.vibration,
+            data.pressure,
+        ),
+        'model': 'XGBoost',
     }
+
 
 @app.post('/detect/anomaly')
 def detect_anomaly(data: SensorData):
     is_anomaly = data.value > data.threshold * 1.2 or data.value < data.threshold * 0.8
     deviation = round(((data.value - data.threshold) / data.threshold) * 100, 2)
     anomaly_score = min(abs(deviation) / 100, 1.0)
-    
+
     severity = 'LOW'
     if anomaly_score > 0.8:
         severity = 'CRITICAL'
@@ -99,24 +105,7 @@ def detect_anomaly(data: SensorData):
         'anomaly_score': round(anomaly_score, 2),
         'deviation_percentage': deviation,
         'severity': severity,
-        'explanation': f'Value deviated by {deviation}% from expected threshold.' if is_anomaly else 'Normal behavior detected.'
-    }
-    
-class SensorRULData(BaseModel):
-    temperature: float
-    vibration: float
-    pressure: float
-
-@app.post('/predict/rul/from-sensors')
-def predict_rul_from_sensors(data: SensorRULData):
-    if not rul_model:
-        return {'error': 'Model not trained'}
-    
-    features = np.array([[data.temperature, data.vibration, data.pressure]])
-    rul_days = max(int(rul_model.predict(features)[0]), 0)
-    
-    return {
-        'remaining_useful_life_days': rul_days,
-        'confidence': 0.89,
-        'model': 'XGBoost v1.0'
+        'explanation': f'Value deviated by {deviation}% from expected threshold.'
+        if is_anomaly
+        else 'Normal behavior detected.',
     }

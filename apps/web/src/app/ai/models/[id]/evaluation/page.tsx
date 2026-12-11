@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -21,8 +21,8 @@ export default function ModelEvaluationPage() {
       try {
         const headers = { Authorization: 'Bearer ' + token };
         const [modelRes, evalRes] = await Promise.all([
-          axios.get('http://localhost:3000/models/' + params.id, { headers }),
-          axios.get('http://localhost:3000/models/' + params.id + '/evaluations', { headers }),
+          axios.get('/models/' + params.id, { headers }),
+          axios.get('/models/' + params.id + '/evaluations', { headers }),
         ]);
         setModel(modelRes.data);
         setEvaluations(evalRes.data);
@@ -52,7 +52,7 @@ export default function ModelEvaluationPage() {
             </button>
             <div>
               <h1 className="text-2xl font-bold text-white">{model.name} - Evaluation</h1>
-              <p className="text-slate-400">{model.algorithm} • {model.version}</p>
+              <p className="text-slate-400">{model.algorithm} - {model.version}</p>
             </div>
           </div>
         </div>

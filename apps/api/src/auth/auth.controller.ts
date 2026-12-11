@@ -1,5 +1,6 @@
-import { Controller, Post, Body, Get, Patch, UnauthorizedException, Req } from '@nestjs/common';
+import { Controller, Post, Body, Get, Patch, UnauthorizedException, Req, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
+import { JwtAuthGuard } from './jwt-auth.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -14,31 +15,22 @@ export class AuthController {
     return this.authService.login(user);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get('profile/:userId')
   async getProfile(@Req() req: any) {
-    const authHeader = req.headers.authorization;
-    if (!authHeader) throw new UnauthorizedException('No token');
-    const token = authHeader.split(' ')[1];
-    const decoded: any = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
-    return this.authService.getProfile(decoded.sub);
+    return this.authService.getProfile(req.user.sub);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Patch('profile/:userId')
   async updateProfile(@Body() body: any, @Req() req: any) {
-    const authHeader = req.headers.authorization;
-    if (!authHeader) throw new UnauthorizedException('No token');
-    const token = authHeader.split(' ')[1];
-    const decoded: any = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
-    return this.authService.updateProfile(decoded.sub, body);
+    return this.authService.updateProfile(req.user.sub, body);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Patch('password')
   async changePassword(@Body() body: any, @Req() req: any) {
-    const authHeader = req.headers.authorization;
-    if (!authHeader) throw new UnauthorizedException('No token');
-    const token = authHeader.split(' ')[1];
-    const decoded: any = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
-    return this.authService.changePassword(decoded.sub, body.oldPassword, body.newPassword);
+    return this.authService.changePassword(req.user.sub, body.oldPassword, body.newPassword);
   }
 
   @Post('forgot-password')
@@ -56,4 +48,3 @@ export class AuthController {
     return this.authService.verifyMFA(body.userId, body.code);
   }
 }
-

@@ -5,8 +5,9 @@ import { PrismaService } from '../prisma/prisma.service';
 export class AnalyticsService {
   constructor(private prisma: PrismaService) {}
 
-  async getAssetHealthTrend() {
+  async getAssetHealthTrend(organizationId: string) {
     const assets = await this.prisma.asset.findMany({
+      where: { facility: { is: { organizationId } } },
       include: {
         predictions: {
           orderBy: { createdAt: 'desc' },
@@ -15,32 +16,43 @@ export class AnalyticsService {
       },
     });
 
-    const healthy = assets.filter(a => !a.predictions[0] || a.predictions[0].failureProbability < 0.3).length;
-    const atRisk = assets.filter(a => a.predictions[0] && a.predictions[0].failureProbability >= 0.3 && a.predictions[0].failureProbability < 0.6).length;
-    const critical = assets.filter(a => a.predictions[0] && a.predictions[0].failureProbability >= 0.6).length;
+    const probabilities = assets.map((asset) => asset.predictions[0]?.failureProbability);
+    const assessedProbabilities = probabilities.filter(
+      (probability): probability is number => typeof probability === 'number',
+    );
+    const healthy = assessedProbabilities.filter((probability) => probability < 0.3).length;
+    const atRisk = assessedProbabilities.filter(
+      (probability) => probability >= 0.3 && probability < 0.6,
+    ).length;
+    const critical = assessedProbabilities.filter((probability) => probability >= 0.6).length;
+    const unassessed = probabilities.length - assessedProbabilities.length;
 
-    return { healthy, atRisk, critical, total: assets.length };
+    return { healthy, atRisk, critical, unassessed, total: assets.length };
   }
 
-  async getIncidentStats() {
+  async getIncidentStats(organizationId: string) {
     const byCategory = await this.prisma.incident.groupBy({
       by: ['category'],
       _count: true,
+      where: { facility: { is: { organizationId } } },
     });
     const bySeverity = await this.prisma.incident.groupBy({
       by: ['severity'],
       _count: true,
+      where: { facility: { is: { organizationId } } },
     });
     const byStatus = await this.prisma.incident.groupBy({
       by: ['status'],
       _count: true,
+      where: { facility: { is: { organizationId } } },
     });
 
     return { byCategory, bySeverity, byStatus };
   }
 
-  async getThreatTrend() {
+  async getThreatTrend(organizationId: string) {
     const threats = await this.prisma.threatEvent.findMany({
+      where: { organizationId },
       orderBy: { createdAt: 'asc' },
     });
 
@@ -59,9 +71,11 @@ export class AnalyticsService {
     return trend;
   }
 
-  async getMaintenanceCosts() {
+  async getMaintenanceCosts(organizationId: string) {
     // Simulated maintenance costs based on work orders
-    const orders = await this.prisma.maintenanceOrder.findMany();
+    const orders = await this.prisma.maintenanceOrder.findMany({
+      where: { asset: { is: { facility: { is: { organizationId } } } } },
+    });
     const totalOrders = orders.length;
     const completed = orders.filter(o => o.status === 'COMPLETED').length;
     const totalCost = totalOrders * 1250; //  per work order (simulated)

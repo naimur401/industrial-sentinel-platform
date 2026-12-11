@@ -5,16 +5,17 @@ import { PrismaService } from '../prisma/prisma.service';
 export class IncidentsService {
   constructor(private prisma: PrismaService) {}
 
-  async findAll() {
+  async findAll(organizationId: string) {
     return this.prisma.incident.findMany({
+      where: { facility: { is: { organizationId } } },
       include: { facility: true },
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async findOne(id: string) {
-    const incident = await this.prisma.incident.findUnique({
-      where: { id },
+  async findOne(id: string, organizationId: string) {
+    const incident = await this.prisma.incident.findFirst({
+      where: { id, facility: { is: { organizationId } } },
       include: { facility: true },
     });
 
@@ -28,9 +29,15 @@ export class IncidentsService {
     return { ...incident, events };
   }
 
-  async create(data: any) {
-    const facility = await this.prisma.facility.findFirst();
-    if (!facility) throw new Error('No facility found');
+  async create(data: any, organizationId: string) {
+    const facility = await this.prisma.facility.findFirst({
+      where: {
+        organizationId,
+        ...(typeof data.facilityId === 'string' ? { id: data.facilityId } : {}),
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (!facility) throw new NotFoundException('No facility found in this organization');
 
     const incident = await this.prisma.incident.create({
       data: {
@@ -54,19 +61,42 @@ export class IncidentsService {
     return incident;
   }
 
-  async addComment(id: string, comment: string, author: string) {
+  async addComment(
+    id: string,
+    comment: string,
+    authorId: string,
+    organizationId: string,
+  ) {
+    const incident = await this.prisma.incident.findFirst({
+      where: { id, facility: { is: { organizationId } } },
+      select: { id: true },
+    });
+    if (!incident) throw new NotFoundException('Incident not found');
+
+    const author = await this.prisma.user.findFirst({
+      where: { id: authorId, organizationId },
+      select: { name: true },
+    });
+    if (!author) throw new NotFoundException('User not found');
+
     return this.prisma.incidentEvent.create({
       data: {
-        incidentId: id,
+        incidentId: incident.id,
         eventType: 'COMMENT',
-        description: author + ': ' + comment,
+        description: `${author.name}: ${comment}`,
       },
     });
   }
 
-  async updateStatus(id: string, status: string) {
+  async updateStatus(id: string, status: string, organizationId: string) {
+    const existing = await this.prisma.incident.findFirst({
+      where: { id, facility: { is: { organizationId } } },
+      select: { id: true },
+    });
+    if (!existing) throw new NotFoundException('Incident not found');
+
     const incident = await this.prisma.incident.update({
-      where: { id },
+      where: { id: existing.id },
       data: { status: status as any },
     });
 

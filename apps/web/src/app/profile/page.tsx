@@ -31,7 +31,7 @@ export default function ProfileSettingsPage() {
 
     const fetchProfile = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/auth/profile/me', {
+        const res = await axios.get('/auth/profile/me', {
           headers: { Authorization: 'Bearer ' + token }
         });
         setProfile(res.data);
@@ -52,7 +52,7 @@ export default function ProfileSettingsPage() {
     setMessage({ type: '', text: '' });
     try {
       const token = Cookies.get('token');
-      const res = await axios.patch('http://localhost:3000/auth/profile/me', nameForm, {
+      const res = await axios.patch('/auth/profile/me', nameForm, {
         headers: { Authorization: 'Bearer ' + token }
       });
       setProfile({ ...profile, name: res.data.name, email: res.data.email });
@@ -80,7 +80,7 @@ export default function ProfileSettingsPage() {
     setMessage({ type: '', text: '' });
     try {
       const token = Cookies.get('token');
-      await axios.patch('http://localhost:3000/auth/password', 
+      await axios.patch('/auth/password', 
         { oldPassword: pwForm.oldPassword, newPassword: pwForm.newPassword },
         { headers: { Authorization: 'Bearer ' + token } }
       );

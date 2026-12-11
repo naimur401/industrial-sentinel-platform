@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import axios from 'axios';
 
@@ -6,23 +6,29 @@ import axios from 'axios';
 export class SensorsService {
   constructor(private prisma: PrismaService) {}
 
-  async findAll() {
+  async findAll(organizationId: string) {
     return this.prisma.sensor.findMany({
+      where: { asset: { is: { facility: { is: { organizationId } } } } },
       include: { asset: true, anomalies: true },
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async getAnomalies() {
+  async getAnomalies(organizationId: string) {
     return this.prisma.anomaly.findMany({
+      where: {
+        sensor: { is: { asset: { is: { facility: { is: { organizationId } } } } } },
+      },
       include: { sensor: { include: { asset: true } } },
       orderBy: { detectedAt: 'desc' },
     });
   }
 
-  async detectAndSaveAnomaly(sensorId: string, value: number) {
-    const sensor = await this.prisma.sensor.findUnique({ where: { id: sensorId } });
-    if (!sensor) throw new Error('Sensor not found');
+  async detectAndSaveAnomaly(sensorId: string, value: number, organizationId: string) {
+    const sensor = await this.prisma.sensor.findFirst({
+      where: { id: sensorId, asset: { is: { facility: { is: { organizationId } } } } },
+    });
+    if (!sensor) throw new NotFoundException('Sensor not found');
 
     const response = await axios.post('http://localhost:8000/detect/anomaly', {
       sensor_id: sensorId,
@@ -46,9 +52,15 @@ export class SensorsService {
     return { message: 'No anomaly detected', details: aiData };
   }
 
-  async getReadings(sensorId: string) {
+  async getReadings(sensorId: string, organizationId: string) {
+    const sensor = await this.prisma.sensor.findFirst({
+      where: { id: sensorId, asset: { is: { facility: { is: { organizationId } } } } },
+      select: { id: true },
+    });
+    if (!sensor) throw new NotFoundException('Sensor not found');
+
     return this.prisma.sensorReading.findMany({
-      where: { sensorId },
+      where: { sensorId: sensor.id },
       orderBy: { timestamp: 'desc' },
       take: 24,
     });

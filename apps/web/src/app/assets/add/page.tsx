@@ -28,7 +28,7 @@ export default function AddAssetPage() {
 
     try {
       const token = Cookies.get('token');
-      await axios.post('http://localhost:3000/assets', formData, {
+      await axios.post('/assets', formData, {
         headers: { Authorization: 'Bearer ' + token },
       });
       router.push('/assets');

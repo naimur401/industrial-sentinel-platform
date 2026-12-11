@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -28,7 +28,7 @@ export default function SystemLogsPage() {
 
     const fetchLogs = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/infrastructure/system-logs', {
+        const res = await axios.get('/infrastructure/system-logs', {
           headers: { Authorization: 'Bearer ' + token }
         });
         setLogs(res.data);

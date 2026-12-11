@@ -32,8 +32,8 @@ export default function UserManagementPage() {
     const fetchData = async () => {
       try {
         const [usersRes, rolesRes] = await Promise.all([
-          axios.get('http://localhost:3000/users', { headers: { Authorization: 'Bearer ' + token } }),
-          axios.get('http://localhost:3000/users/roles', { headers: { Authorization: 'Bearer ' + token } })
+          axios.get('/users', { headers: { Authorization: 'Bearer ' + token } }),
+          axios.get('/users/roles', { headers: { Authorization: 'Bearer ' + token } })
         ]);
         setUsers(usersRes.data);
         setRoles(rolesRes.data);
@@ -54,12 +54,12 @@ export default function UserManagementPage() {
 
     try {
       const token = Cookies.get('token');
-      await axios.post('http://localhost:3000/users', formData, {
+      await axios.post('/users', formData, {
         headers: { Authorization: 'Bearer ' + token }
       });
 
       // Refresh users list
-      const usersRes = await axios.get('http://localhost:3000/users', { 
+      const usersRes = await axios.get('/users', { 
         headers: { Authorization: 'Bearer ' + token } 
       });
       setUsers(usersRes.data);

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -25,7 +25,7 @@ export default function ServerDetailsPage() {
 
     const fetchServer = async () => {
       try {
-        const res = await axios.get('http://localhost:3000/infrastructure/servers/' + params.id, {
+        const res = await axios.get('/infrastructure/servers/' + params.id, {
           headers: { Authorization: 'Bearer ' + token }
         });
         setServer(res.data);
