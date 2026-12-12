@@ -20,3 +20,5 @@ database/generated/
 # Python virtualenvs
 venv/
 **/venv/
+
+backup_*.sql

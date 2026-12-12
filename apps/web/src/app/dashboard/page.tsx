@@ -6,29 +6,9 @@ import Cookies from 'js-cookie';
 import axios from 'axios';
 import { LayoutDashboard, Shield, AlertTriangle, Activity, Server, Bell, LogOut, UserPlus, KeyRound, Building2, FileText, Wrench, Plus, BarChart3 } from 'lucide-react';
 import Link from 'next/link';
-import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 
 const COLORS = ['#ef4444', '#f97316', '#eab308', '#3b82f6'];
-
-const assetHealthData = [
-  { name: 'Mon', health: 85 },
-  { name: 'Tue', health: 88 },
-  { name: 'Wed', health: 82 },
-  { name: 'Thu', health: 90 },
-  { name: 'Fri', health: 78 },
-  { name: 'Sat', health: 85 },
-  { name: 'Sun', health: 92 },
-];
-
-const threatActivityData = [
-  { name: 'Mon', threats: 12 },
-  { name: 'Tue', threats: 19 },
-  { name: 'Wed', threats: 8 },
-  { name: 'Thu', threats: 25 },
-  { name: 'Fri', threats: 14 },
-  { name: 'Sat', threats: 7 },
-  { name: 'Sun', threats: 10 },
-];
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -38,6 +18,8 @@ export default function DashboardPage() {
   const [recentActivity, setRecentActivity] = useState<any>({ incidents: [], threats: [], maintenance: [] });
   const [aiRisk, setAiRisk] = useState<any>({ avgRUL: 0, highRiskCount: 0, totalPredictions: 0 });
   const [loading, setLoading] = useState(true);
+  const [healthData, setHealthData] = useState<any[]>([]);
+  const [threatData, setThreatData] = useState<any[]>([]);
 
   useEffect(() => {
     const token = Cookies.get('token');
@@ -53,17 +35,27 @@ export default function DashboardPage() {
     const fetchData = async () => {
       try {
         const headers = { Authorization: 'Bearer ' + token };
-        const [statsRes, critRes, activityRes, aiRes] = await Promise.all([
+        const [statsRes, critRes, activityRes, aiRes, healthRes, threatRes] = await Promise.all([
           axios.get('/assets/stats', { headers }),
           axios.get('/assets/criticality-distribution', { headers }),
           axios.get('/assets/recent-activity', { headers }),
           axios.get('/assets/ai-risk-summary', { headers }),
+          axios.get('/analytics/asset-health', { headers }),
+          axios.get('/analytics/threat-trend', { headers }),
         ]);
         
         setStats(statsRes.data);
         setCriticalityData(critRes.data.map((d: any) => ({ name: d.criticality, value: d._count })));
         setRecentActivity(activityRes.data);
         setAiRisk(aiRes.data);
+        const h = healthRes.data;
+        setHealthData([
+          { name: 'Healthy', value: h.healthy },
+          { name: 'At risk', value: h.atRisk },
+          { name: 'Critical', value: h.critical },
+          { name: 'Unassessed', value: h.unassessed },
+        ]);
+        setThreatData(threatRes.data.map((d: any) => ({ name: d.date.slice(5), threats: d.count })));
       } catch (err) {
         console.error('Failed to fetch dashboard data', err);
       } finally {
@@ -191,25 +183,25 @@ export default function DashboardPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
             <div className="p-6 bg-slate-900 rounded-xl border border-slate-800 h-80 flex flex-col">
-              <h2 className="text-lg font-medium text-white mb-4">Asset Health Trends</h2>
+              <h2 className="text-lg font-medium text-white mb-4">Asset Health Status (latest AI prediction)</h2>
               <div className="flex-1 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={assetHealthData}>
+                  <BarChart data={healthData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                     <XAxis dataKey="name" stroke="#64748b" fontSize={12} />
-                    <YAxis stroke="#64748b" fontSize={12} domain={[0, 100]} />
+                    <YAxis stroke="#64748b" fontSize={12} allowDecimals={false} />
                     <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#1e293b', color: '#fff' }} />
-                    <Line type="monotone" dataKey="health" stroke="#3b82f6" strokeWidth={3} dot={{ fill: '#3b82f6', r: 4 }} />
-                  </LineChart>
+                    <Bar dataKey="value" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                  </BarChart>
                 </ResponsiveContainer>
               </div>
             </div>
 
             <div className="p-6 bg-slate-900 rounded-xl border border-slate-800 h-80 flex flex-col">
-              <h2 className="text-lg font-medium text-white mb-4">Threat Activity</h2>
+              <h2 className="text-lg font-medium text-white mb-4">Threat Activity (last 7 days)</h2>
               <div className="flex-1 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={threatActivityData}>
+                  <BarChart data={threatData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                     <XAxis dataKey="name" stroke="#64748b" fontSize={12} />
                     <YAxis stroke="#64748b" fontSize={12} />

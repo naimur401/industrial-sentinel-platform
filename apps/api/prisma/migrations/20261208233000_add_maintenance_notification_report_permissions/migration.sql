@@ -1,12 +1,12 @@
-INSERT INTO "permissions" ("resource", "action")
+INSERT INTO "permissions" ("id", "resource", "action")
 VALUES
-  ('maintenance', 'read'),
-  ('maintenance', 'create'),
-  ('maintenance', 'update'),
-  ('notification', 'read'),
-  ('notification', 'create'),
-  ('notification', 'update'),
-  ('report', 'read')
+  (gen_random_uuid(), 'maintenance', 'read'),
+  (gen_random_uuid(), 'maintenance', 'create'),
+  (gen_random_uuid(), 'maintenance', 'update'),
+  (gen_random_uuid(), 'notification', 'read'),
+  (gen_random_uuid(), 'notification', 'create'),
+  (gen_random_uuid(), 'notification', 'update'),
+  (gen_random_uuid(), 'report', 'read')
 ON CONFLICT ("resource", "action") DO NOTHING;
 
 INSERT INTO "role_permissions" ("role_id", "permission_id")
