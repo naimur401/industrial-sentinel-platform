@@ -13,3 +13,10 @@ data/raw/*
 .DS_Store
 coverage/
 database/generated/
+# Refact / local tooling
+.refact/
+**/.refact/
+
+# Python virtualenvs
+venv/
+**/venv/
