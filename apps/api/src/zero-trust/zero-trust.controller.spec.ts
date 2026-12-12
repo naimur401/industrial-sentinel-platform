@@ -1,5 +1,7 @@
-import { Test, TestingModule } from '@nestjs/testing';
+﻿import { Test, TestingModule } from '@nestjs/testing';
 import { ZeroTrustController } from './zero-trust.controller';
+import { ZeroTrustService } from './zero-trust.service';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 describe('ZeroTrustController', () => {
   let controller: ZeroTrustController;
@@ -7,7 +9,11 @@ describe('ZeroTrustController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ZeroTrustController],
-    }).compile();
+      providers: [{ provide: ZeroTrustService, useValue: {} }],
+    })
+      .overrideGuard(JwtAuthGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     controller = module.get<ZeroTrustController>(ZeroTrustController);
   });
@@ -16,3 +22,4 @@ describe('ZeroTrustController', () => {
     expect(controller).toBeDefined();
   });
 });
+

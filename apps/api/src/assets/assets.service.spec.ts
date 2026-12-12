@@ -1,14 +1,16 @@
-import { Test, TestingModule } from '@nestjs/testing';
+﻿import { Test, TestingModule } from '@nestjs/testing';
 import { AssetsService } from './assets.service';
 import { PrismaService } from '../prisma/prisma.service';
 
 describe('AssetsService', () => {
   let service: AssetsService;
-  let prisma: PrismaService;
+
+  const orgId = 'org-1';
 
   const mockPrismaService = {
     asset: {
       findMany: jest.fn(),
+      findFirst: jest.fn(),
       findUnique: jest.fn(),
       create: jest.fn(),
       count: jest.fn(),
@@ -20,6 +22,7 @@ describe('AssetsService', () => {
   };
 
   beforeEach(async () => {
+    jest.clearAllMocks();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AssetsService,
@@ -28,7 +31,6 @@ describe('AssetsService', () => {
     }).compile();
 
     service = module.get<AssetsService>(AssetsService);
-    prisma = module.get<PrismaService>(PrismaService);
   });
 
   it('should be defined', () => {
@@ -43,7 +45,7 @@ describe('AssetsService', () => {
       ];
       mockPrismaService.asset.findMany.mockResolvedValue(mockAssets);
 
-      const result = await service.findAll();
+      const result = await service.findAll(orgId);
 
       expect(result).toHaveLength(2);
       expect(result[0].name).toBe('PUMP-001');
@@ -55,7 +57,7 @@ describe('AssetsService', () => {
       mockPrismaService.asset.count.mockResolvedValue(30);
       mockPrismaService.facility.count.mockResolvedValue(2);
 
-      const result = await service.getStats();
+      const result = await service.getStats(orgId);
 
       expect(result.totalAssets).toBe(30);
       expect(result.totalFacilities).toBe(2);
@@ -65,17 +67,17 @@ describe('AssetsService', () => {
   describe('findOne', () => {
     it('should return an asset if found', async () => {
       const mockAsset = { id: 'asset-1', name: 'PUMP-001' };
-      mockPrismaService.asset.findUnique.mockResolvedValue(mockAsset);
+      mockPrismaService.asset.findFirst.mockResolvedValue(mockAsset);
 
-      const result = await service.findOne('asset-1');
+      const result = await service.findOne('asset-1', orgId);
 
       expect(result.name).toBe('PUMP-001');
     });
 
     it('should throw NotFoundException if asset not found', async () => {
-      mockPrismaService.asset.findUnique.mockResolvedValue(null);
+      mockPrismaService.asset.findFirst.mockResolvedValue(null);
 
-      await expect(service.findOne('non-existent')).rejects.toThrow('Asset not found');
+      await expect(service.findOne('non-existent', orgId)).rejects.toThrow('Asset not found');
     });
   });
 });
