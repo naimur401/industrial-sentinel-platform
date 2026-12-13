@@ -6,6 +6,7 @@ import Cookies from 'js-cookie';
 import axios from 'axios';
 import { LayoutDashboard, Shield, AlertTriangle, Activity, Server, Bell, LogOut, User, Lock, Check, UserCircle } from 'lucide-react';
 import Link from 'next/link';
+import QRCode from 'qrcode';
 
 export default function ProfileSettingsPage() {
   const router = useRouter();
@@ -17,6 +18,10 @@ export default function ProfileSettingsPage() {
   const [pwForm, setPwForm] = useState({ oldPassword: '', newPassword: '', confirmPassword: '' });
   const [message, setMessage] = useState({ type: '', text: '' });
   const [submitting, setSubmitting] = useState(false);
+  const [mfaSetup, setMfaSetup] = useState<{ secret: string; qr: string } | null>(null);
+  const [mfaCode, setMfaCode] = useState('');
+  const [mfaPassword, setMfaPassword] = useState('');
+  const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
 
   useEffect(() => {
     const token = Cookies.get('token');
@@ -88,6 +93,59 @@ export default function ProfileSettingsPage() {
       setMessage({ type: 'success', text: 'Password changed successfully!' });
     } catch (err: any) {
       setMessage({ type: 'error', text: err.response?.data?.message || 'Failed to change password' });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const authHeader = () => ({ headers: { Authorization: 'Bearer ' + Cookies.get('token') } });
+  const mfaError = (err: any, fallback: string) =>
+    setMessage({ type: 'error', text: err.response?.data?.message || fallback });
+
+  const startMfaSetup = async () => {
+    setSubmitting(true);
+    setMessage({ type: '', text: '' });
+    try {
+      const res = await axios.post('/auth/mfa/setup', {}, authHeader());
+      const qr = await QRCode.toDataURL(res.data.otpauthUrl);
+      setMfaSetup({ secret: res.data.secret, qr });
+    } catch (err: any) {
+      mfaError(err, 'Failed to start MFA setup');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const confirmMfa = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setMessage({ type: '', text: '' });
+    try {
+      const res = await axios.post('/auth/mfa/enable', { code: mfaCode }, authHeader());
+      setRecoveryCodes(res.data.recoveryCodes);
+      setProfile({ ...profile, mfaEnabled: true });
+      setMfaSetup(null);
+      setMfaCode('');
+      setMessage({ type: 'success', text: 'MFA enabled. Save your recovery codes now.' });
+    } catch (err: any) {
+      mfaError(err, 'Invalid code');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const disableMfa = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setMessage({ type: '', text: '' });
+    try {
+      await axios.post('/auth/mfa/disable', { password: mfaPassword, code: mfaCode }, authHeader());
+      setProfile({ ...profile, mfaEnabled: false });
+      setMfaCode('');
+      setMfaPassword('');
+      setMessage({ type: 'success', text: 'MFA disabled.' });
+    } catch (err: any) {
+      mfaError(err, 'Failed to disable MFA');
     } finally {
       setSubmitting(false);
     }
@@ -183,6 +241,12 @@ export default function ProfileSettingsPage() {
               >
                 <Lock className="w-4 h-4 inline mr-2" /> Change Password
               </button>
+              <button
+                onClick={() => setActiveTab('mfa')}
+                className={'px-4 py-2 rounded-lg text-sm font-medium transition-colors ' + (activeTab === 'mfa' ? 'bg-blue-600 text-white' : 'bg-slate-900 text-slate-400 hover:bg-slate-800')}
+              >
+                <Shield className="w-4 h-4 inline mr-2" /> Security (MFA)
+              </button>
             </div>
 
             {/* Message */}
@@ -211,6 +275,61 @@ export default function ProfileSettingsPage() {
                     </button>
                   </div>
                 </form>
+              </div>
+            )}
+
+            {/* MFA Tab */}
+            {activeTab === 'mfa' && (
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-4">
+                <div>
+                  <h3 className="text-lg font-medium text-white">Two-Factor Authentication</h3>
+                  <p className="text-sm text-slate-400 mt-1">
+                    Status: <span className={profile?.mfaEnabled ? 'text-green-400' : 'text-slate-300'}>{profile?.mfaEnabled ? 'Enabled' : 'Disabled'}</span>
+                  </p>
+                </div>
+
+                {recoveryCodes.length > 0 && (
+                  <div className="p-4 bg-yellow-900/20 border border-yellow-700/50 rounded-lg">
+                    <p className="text-sm text-yellow-300 mb-3">Save these recovery codes somewhere safe. Each works once, and they are shown only now.</p>
+                    <div className="grid grid-cols-2 gap-2 font-mono text-white">
+                      {recoveryCodes.map((c) => (<span key={c} className="bg-slate-950 px-3 py-1.5 rounded">{c}</span>))}
+                    </div>
+                    <button onClick={() => setRecoveryCodes([])} className="mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm rounded-lg">I saved them</button>
+                  </div>
+                )}
+
+                {!profile?.mfaEnabled && !mfaSetup && (
+                  <button onClick={startMfaSetup} disabled={submitting} className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-lg disabled:opacity-50">
+                    {submitting ? 'Starting...' : 'Set up authenticator app'}
+                  </button>
+                )}
+
+                {!profile?.mfaEnabled && mfaSetup && (
+                  <form onSubmit={confirmMfa} className="space-y-4">
+                    <p className="text-sm text-slate-400">Scan this QR code with Google Authenticator or Microsoft Authenticator, then enter the 6-digit code.</p>
+                    <img src={mfaSetup.qr} alt="MFA QR code" className="w-48 h-48 bg-white p-2 rounded-lg" />
+                    <p className="text-xs text-slate-500">Cannot scan? Enter this key manually: <span className="font-mono text-slate-300">{mfaSetup.secret}</span></p>
+                    <input type="text" inputMode="numeric" required maxLength={6} value={mfaCode} onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ''))} placeholder="000000" className="w-40 px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-white font-mono tracking-widest text-center focus:ring-2 focus:ring-blue-500 outline-none" />
+                    <div>
+                      <button type="submit" disabled={submitting || mfaCode.length !== 6} className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-lg disabled:opacity-50">
+                        {submitting ? 'Verifying...' : 'Verify and enable'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {profile?.mfaEnabled && recoveryCodes.length === 0 && (
+                  <form onSubmit={disableMfa} className="space-y-4">
+                    <p className="text-sm text-slate-400">To turn MFA off, confirm your password and a current authenticator code.</p>
+                    <input type="password" required value={mfaPassword} onChange={(e) => setMfaPassword(e.target.value)} placeholder="Current password" className="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-white focus:ring-2 focus:ring-blue-500 outline-none" />
+                    <input type="text" inputMode="numeric" required maxLength={6} value={mfaCode} onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ''))} placeholder="6-digit code" className="w-40 px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-white font-mono tracking-widest text-center focus:ring-2 focus:ring-blue-500 outline-none" />
+                    <div>
+                      <button type="submit" disabled={submitting || mfaCode.length !== 6} className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white font-medium rounded-lg disabled:opacity-50">
+                        {submitting ? 'Disabling...' : 'Disable MFA'}
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
             )}
 

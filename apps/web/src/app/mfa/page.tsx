@@ -61,7 +61,7 @@ export default function MFAPage() {
               </div>
             </div>
             <h1 className="text-2xl font-bold text-white">Two-Factor Authentication</h1>
-            <p className="text-sm text-slate-400 mt-2">Enter the 6-digit code from your authenticator app</p>
+            <p className="text-sm text-slate-400 mt-2">Enter the 6-digit code from your authenticator app, or one of your recovery codes</p>
           </div>
 
           {success ? (
@@ -81,18 +81,18 @@ export default function MFAPage() {
                   <input
                     type="text"
                     required
-                    maxLength={6}
+                    maxLength={11}
                     value={code}
-                    onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                    onChange={(e) => setCode(e.target.value.replace(/[^0-9a-zA-Z-]/g, ''))}
                     className="w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-800 rounded-lg text-white text-center text-2xl tracking-widest font-mono focus:ring-2 focus:ring-blue-500 outline-none"
-                    placeholder="000000"
+                    placeholder="000000 or abcde-12345"
                   />
                 </div>
               </div>
 
               <button
                 type="submit"
-                disabled={loading || code.length !== 6}
+                disabled={loading || code.length < 6}
                 className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-lg transition-colors disabled:opacity-50"
               >
                 {loading ? 'Verifying...' : 'Verify Code'}
