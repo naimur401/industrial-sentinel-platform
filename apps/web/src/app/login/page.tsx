@@ -25,11 +25,16 @@ export default function LoginPage() {
       });
 
       // Store token and user
+      if (res.data.mfaRequired) {
+        sessionStorage.setItem('mfaToken', res.data.mfaToken);
+        router.push('/mfa');
+        return;
+      }
       Cookies.set('token', res.data.access_token, { expires: 1 });
       Cookies.set('user', JSON.stringify(res.data.user), { expires: 1 });
 
-      // Redirect to MFA page
-      router.push('/mfa');
+      // Signed in
+      router.push('/dashboard');
     } catch (err: any) {
       setError(err.response?.data?.message || 'Login failed. Please try again.');
     } finally {

@@ -30,7 +30,12 @@ export default function MFAPage() {
     setError('');
 
     try {
-      await axios.post('/auth/verify-mfa', { userId, code });
+      const mfaToken = sessionStorage.getItem('mfaToken');
+      if (!mfaToken) { router.push('/login'); return; }
+      const res = await axios.post('/auth/verify-mfa', { mfaToken, code });
+      Cookies.set('token', res.data.access_token, { expires: 1 });
+      Cookies.set('user', JSON.stringify(res.data.user), { expires: 1 });
+      sessionStorage.removeItem('mfaToken');
       setSuccess(true);
       Cookies.remove('pending_mfa_user');
       setTimeout(() => router.push('/dashboard'), 2000);

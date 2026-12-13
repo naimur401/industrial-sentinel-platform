@@ -100,6 +100,10 @@ model User {
   passwordHash   String     @map("password_hash")
   status         UserStatus @default(ACTIVE)
   mfaEnabled     Boolean    @default(false) @map("mfa_enabled")
+  mfaSecret         String?   @map("mfa_secret")
+  mfaFailedAttempts Int       @default(0) @map("mfa_failed_attempts")
+  mfaLockedUntil    DateTime? @map("mfa_locked_until")
+  mfaRecoveryCodes  String[]  @default([]) @map("mfa_recovery_codes")
   createdAt      DateTime   @default(now()) @map("created_at")
   updatedAt      DateTime   @updatedAt @map("updated_at")
 

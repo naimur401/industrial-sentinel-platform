@@ -44,7 +44,25 @@ export class AuthController {
   }
 
   @Post('verify-mfa')
-  async verifyMFA(@Body() body: { userId: string; code: string }) {
-    return this.authService.verifyMFA(body.userId, body.code);
+  async verifyMFA(@Body() body: { mfaToken: string; code: string }) {
+    return this.authService.verifyMFA(body.mfaToken, body.code);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('mfa/setup')
+  async mfaSetup(@Req() req: any) {
+    return this.authService.mfaSetup(req.user.sub);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('mfa/enable')
+  async mfaEnable(@Body() body: { code: string }, @Req() req: any) {
+    return this.authService.mfaEnable(req.user.sub, body.code);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('mfa/disable')
+  async mfaDisable(@Body() body: { password: string; code: string }, @Req() req: any) {
+    return this.authService.mfaDisable(req.user.sub, body.password, body.code);
   }
 }
