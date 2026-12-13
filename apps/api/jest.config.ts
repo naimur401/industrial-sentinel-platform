@@ -21,6 +21,7 @@ const config: Config = {
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',
     '^src/(.*)$': '<rootDir>/src/$1',
+    '^@nestjs/throttler$': '<rootDir>/test/mocks/throttler.ts',
   },
 };
 

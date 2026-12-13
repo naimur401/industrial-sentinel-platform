@@ -1,4 +1,5 @@
 import { Controller, Post, Body, Get, Patch, UnauthorizedException, Req, UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
@@ -6,6 +7,7 @@ import { JwtAuthGuard } from './jwt-auth.guard';
 export class AuthController {
   constructor(private authService: AuthService) {}
 
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('login')
   async login(@Body() body: any) {
     const user = await this.authService.validateUser(body.email, body.password);
@@ -33,16 +35,19 @@ export class AuthController {
     return this.authService.changePassword(req.user.sub, body.oldPassword, body.newPassword);
   }
 
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @Post('forgot-password')
   async forgotPassword(@Body('email') email: string) {
     return this.authService.forgotPassword(email);
   }
 
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('reset-password')
   async resetPassword(@Body() body: { token: string; newPassword: string }) {
     return this.authService.resetPassword(body.token, body.newPassword);
   }
 
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('verify-mfa')
   async verifyMFA(@Body() body: { mfaToken: string; code: string }) {
     return this.authService.verifyMFA(body.mfaToken, body.code);
