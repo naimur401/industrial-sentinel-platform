@@ -83,7 +83,6 @@ export default function MFAPage() {
                     placeholder="000000"
                   />
                 </div>
-                <p className="text-xs text-slate-500 mt-2 text-center">Demo code: <span className="text-blue-400 font-mono">123456</span></p>
               </div>
 
               <button
