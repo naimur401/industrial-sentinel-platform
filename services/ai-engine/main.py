@@ -1,10 +1,13 @@
 from pathlib import Path
+from typing import List, Optional
 
 import joblib
 import numpy as np
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+
+import anomaly
 
 app = FastAPI(title='Industrial Sentinel AI Service')
 
@@ -21,6 +24,10 @@ rul_model = joblib.load(MODEL_PATH) if MODEL_PATH.exists() else None
 if rul_model is None:
     print("No trained RUL model found.")
 
+anomaly_bundle = anomaly.load_detector()
+if anomaly_bundle is None:
+    print("No trained anomaly model found, using the threshold-rule fallback.")
+
 
 class AssetData(BaseModel):
     asset_id: str
@@ -35,6 +42,11 @@ class SensorData(BaseModel):
     sensor_id: str
     value: float
     threshold: float = Field(gt=0)
+    history: List[float] = Field(
+        default_factory=list,
+        max_length=500,
+        description='Recent readings, oldest first. Improves detection when 5 or more are given.',
+    )
 
 
 class SensorRULData(BaseModel):
@@ -45,13 +57,17 @@ class SensorRULData(BaseModel):
 
 @app.get('/')
 def read_root():
-    return {'status': 'AI Service is running', 'model_loaded': rul_model is not None}
+    return {
+        'status': 'AI Service is running',
+        'model_loaded': rul_model is not None,
+        'anomaly_model_loaded': anomaly_bundle is not None,
+    }
 
 
 @app.get('/health')
 def health_check():
-    loaded = rul_model is not None
-    return {'status': 'healthy' if loaded else 'degraded', 'models_loaded': int(loaded)}
+    loaded = int(rul_model is not None) + int(anomaly_bundle is not None)
+    return {'status': 'healthy' if loaded == 2 else 'degraded', 'models_loaded': loaded}
 
 
 def predict_rul(temperature: float, vibration: float, pressure: float) -> int:
@@ -85,19 +101,52 @@ def predict_rul_from_sensors(data: SensorRULData):
     }
 
 
+@app.get('/models/anomaly/info')
+def anomaly_model_info():
+    if anomaly_bundle is None:
+        raise HTTPException(status_code=503, detail='Anomaly model is not available')
+    return {
+        'model': 'IsolationForest',
+        'version': anomaly_bundle['version'],
+        'features': anomaly_bundle['features'],
+        'cutoff': anomaly_bundle['cutoff'],
+        'data': 'synthetic',
+    }
+
+
 @app.post('/detect/anomaly')
 def detect_anomaly(data: SensorData):
-    is_anomaly = data.value > data.threshold * 1.2 or data.value < data.threshold * 0.8
     deviation = round(((data.value - data.threshold) / data.threshold) * 100, 2)
-    anomaly_score = min(abs(deviation) / 100, 1.0)
 
-    severity = 'LOW'
-    if anomaly_score > 0.8:
-        severity = 'CRITICAL'
-    elif anomaly_score > 0.5:
-        severity = 'HIGH'
-    elif anomaly_score > 0.2:
-        severity = 'MEDIUM'
+    if anomaly_bundle is None:
+        # Fallback: the old fixed-band rule, used only when no trained model is present.
+        is_anomaly = data.value > data.threshold * 1.2 or data.value < data.threshold * 0.8
+        anomaly_score = min(abs(deviation) / 100, 1.0)
+        severity = anomaly.severity_for(anomaly_score)
+        explanation = (
+            f'Value deviated by {deviation}% from expected threshold.'
+            if is_anomaly
+            else 'Normal behavior detected.'
+        )
+        model_name = 'threshold-rule (fallback)'
+    else:
+        result = anomaly.score(anomaly_bundle, data.value, data.threshold, data.history)
+        is_anomaly = bool(result['is_anomaly'])
+        anomaly_score = result['score']
+        severity = anomaly.severity_for(anomaly_score)
+        model_name = 'IsolationForest'
+        if is_anomaly:
+            context = (
+                f", z-score {result['zscore']:.1f} vs recent history"
+                if result['used_history']
+                else ' (no history supplied)'
+            )
+            explanation = (
+                f"Isolation Forest flagged this reading (score {anomaly_score:.2f}): "
+                f"value is {result['ratio'] * 100:.0f}% of threshold{context}."
+            )
+        else:
+            explanation = 'Normal behavior detected.'
 
     return {
         'sensor_id': data.sensor_id,
@@ -105,7 +154,6 @@ def detect_anomaly(data: SensorData):
         'anomaly_score': round(anomaly_score, 2),
         'deviation_percentage': deviation,
         'severity': severity,
-        'explanation': f'Value deviated by {deviation}% from expected threshold.'
-        if is_anomaly
-        else 'Normal behavior detected.',
+        'explanation': explanation,
+        'model': model_name,
     }

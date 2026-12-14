@@ -26,3 +26,5 @@ backup_*.sql
 .env.bak
 *.bak
 *.tsbuildinfo
+
+services/ai-engine/models/anomaly_iforest.joblib

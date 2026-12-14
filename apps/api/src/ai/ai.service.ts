@@ -2,6 +2,8 @@ import { Injectable, NotFoundException, UnprocessableEntityException } from '@ne
 import axios from 'axios';
 import { PrismaService } from '../prisma/prisma.service';
 
+const AI_SERVICE_URL = process.env.AI_SERVICE_URL || 'http://ai-engine:8000';
+
 type SensorFeature = 'temperature' | 'vibration' | 'pressure';
 
 const SENSOR_FEATURES: Partial<Record<string, SensorFeature>> = {
@@ -73,7 +75,7 @@ export class AiService {
       pressure: pressure.value,
     };
 
-    const response = await axios.post('http://host.docker.internal:8000/predict/rul/from-sensors', sensorData);
+    const response = await axios.post(`${AI_SERVICE_URL}/predict/rul/from-sensors`, sensorData);
 
     const aiData = response.data;
 
