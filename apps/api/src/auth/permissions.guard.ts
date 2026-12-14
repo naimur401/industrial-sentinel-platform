@@ -22,6 +22,8 @@ const RESOURCE_BY_CONTROLLER: Record<string, string> = {
   security: 'security',
   sensors: 'sensor',
   users: 'user',
+  audit: 'audit',
+  'zero-trust': 'zero-trust',
 };
 
 const ACTION_BY_METHOD: Record<string, string> = {

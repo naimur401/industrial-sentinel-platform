@@ -1,7 +1,8 @@
-﻿import { Test, TestingModule } from '@nestjs/testing';
+import { Test, TestingModule } from '@nestjs/testing';
 import { AuditController } from './audit.controller';
 import { AuditService } from './audit.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { PermissionsGuard } from '../auth/permissions.guard';
 
 describe('AuditController', () => {
   let controller: AuditController;
@@ -13,6 +14,8 @@ describe('AuditController', () => {
     })
       .overrideGuard(JwtAuthGuard)
       .useValue({ canActivate: () => true })
+      .overrideGuard(PermissionsGuard)
+      .useValue({ canActivate: () => true })
       .compile();
 
     controller = module.get<AuditController>(AuditController);
@@ -22,4 +25,3 @@ describe('AuditController', () => {
     expect(controller).toBeDefined();
   });
 });
-

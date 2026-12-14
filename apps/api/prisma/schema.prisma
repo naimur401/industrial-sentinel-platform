@@ -357,6 +357,9 @@ model AccessPolicy {
   enabled     Boolean  @default(true)
   createdAt   DateTime @default(now()) @map("created_at")
 
+  organizationId String? @map("organization_id") @db.Uuid
+
+  @@index([organizationId])
   @@map("access_policies")
 }
 
@@ -370,6 +373,9 @@ model AccessDecision {
   reason     String?
   createdAt  DateTime @default(now()) @map("created_at")
 
+  organizationId String? @map("organization_id") @db.Uuid
+
+  @@index([organizationId])
   @@map("access_decisions")
 }
 
@@ -383,6 +389,9 @@ model AuditLog {
   entryHash    String   @map("entry_hash")
   createdAt    DateTime @default(now()) @map("created_at")
 
+  organizationId String? @map("organization_id") @db.Uuid
+
+  @@index([organizationId])
   @@map("audit_logs")
 }
 
@@ -404,6 +413,9 @@ model Device {
   lastActivity      DateTime    @default(now()) @map("last_activity")
   createdAt         DateTime    @default(now()) @map("created_at")
 
+  organizationId String? @map("organization_id") @db.Uuid
+
+  @@index([organizationId])
   @@map("devices")
 }
 

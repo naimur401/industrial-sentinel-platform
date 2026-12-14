@@ -98,7 +98,7 @@ export class AssetsService {
     }
 
     const avgRUL = predictions.reduce((sum, p) => sum + p.remainingUsefulLife, 0) / predictions.length;
-    const highRiskCount = predictions.filter(p => p.failureProbability > 0.6).length;
+    const highRiskCount = predictions.filter(p => (p.failureProbability ?? 0) > 0.6).length;
 
     return {
       avgRUL: Math.round(avgRUL),

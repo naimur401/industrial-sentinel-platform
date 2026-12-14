@@ -32,6 +32,8 @@ const PERMISSIONS = [
   ['report', 'read'], ['security', 'read'], ['security', 'update'],
   ['sensor', 'read'], ['sensor', 'create'],
   ['user', 'read'], ['user', 'create'], ['user', 'update'],
+  ['audit', 'read'], ['audit', 'create'],
+  ['zero-trust', 'read'], ['zero-trust', 'create'], ['zero-trust', 'update'],
 ];
 
 async function main() {
