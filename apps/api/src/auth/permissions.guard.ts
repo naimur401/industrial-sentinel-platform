@@ -23,6 +23,8 @@ const RESOURCE_BY_CONTROLLER: Record<string, string> = {
   sensors: 'sensor',
   users: 'user',
   audit: 'audit',
+  models: 'model',
+  infrastructure: 'infrastructure',
   'zero-trust': 'zero-trust',
 };
 
