@@ -245,9 +245,13 @@ model ThreatEvent {
   severity      ThreatSeverity @default(MEDIUM)
   status        ThreatStatus   @default(NEW)
   description   String?
+  networkEventId String?         @map("network_event_id") @db.Uuid
+  threatClass   String?          @map("threat_class")
+  probability   Float?
   createdAt     DateTime       @default(now()) @map("created_at")
 
   organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  networkEvent  NetworkEvent?  @relation(fields: [networkEventId], references: [id])
 
   @@index([organizationId])
   @@map("threat_events")
@@ -500,3 +504,25 @@ model ModelEvaluation {
 
   @@map("model_evaluations")
 }
+
+model NetworkEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  srcPort     Int
+  dstPort     Int
+  proto       String
+  service     String?
+  duration    Float?
+  srcBytes    Float?
+  dstBytes    Float?
+  connState   String?
+  missedBytes Float?
+  srcPkts     Float?
+  srcIpBytes  Float?
+  dstPkts     Float?
+  dstIpBytes  Float?
+  createdAt   DateTime @default(now())
+
+  threatEvents ThreatEvent[]
+}
+
+

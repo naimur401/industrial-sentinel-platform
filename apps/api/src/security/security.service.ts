@@ -1,9 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { HttpService } from '@nestjs/axios';
+import { firstValueFrom } from 'rxjs';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class SecurityService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private httpService: HttpService,
+  ) {}
 
   async getAllThreats(organizationId: string) {
     return this.prisma.threatEvent.findMany({
@@ -85,5 +90,49 @@ export class SecurityService {
       suspiciousActivity,
       trafficHistory,
     };
+  }
+
+  async ingestNetworkEvent(event: any, organizationId: string) {
+    const saved = await this.prisma.networkEvent.create({ data: event });
+
+    try {
+      const { data } = await firstValueFrom(
+        this.httpService.post<any>('http://ai-engine:8000/predict/intrusion', {
+          src_port: event.srcPort,
+          dst_port: event.dstPort,
+          proto: event.proto,
+          service: event.service ?? '-',
+          duration: event.duration ?? 0,
+          src_bytes: event.srcBytes ?? 0,
+          dst_bytes: event.dstBytes ?? 0,
+          conn_state: event.connState ?? '-',
+          missed_bytes: event.missedBytes ?? 0,
+          src_pkts: event.srcPkts ?? 0,
+          src_ip_bytes: event.srcIpBytes ?? 0,
+          dst_pkts: event.dstPkts ?? 0,
+          dst_ip_bytes: event.dstIpBytes ?? 0,
+        }),
+      );
+
+      if (data.is_threat) {
+        await this.prisma.threatEvent.create({
+          data: {
+            sourceIp: '0.0.0.0',
+            destinationIp: '0.0.0.0',
+            eventType: data.threat_class,
+            severity: data.severity.toUpperCase(),
+            description: `AI detected ${data.threat_class} with probability ${data.probability}`,
+            organizationId,
+            networkEventId: saved.id,
+            threatClass: data.threat_class,
+            probability: data.probability,
+          },
+        });
+      }
+
+      return { networkEvent: saved, prediction: data };
+    } catch (err) {
+      return { networkEvent: saved, prediction: null, error: (err as Error).message };
+    }
   }
 }

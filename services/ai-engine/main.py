@@ -1,4 +1,7 @@
-from pathlib import Path
+﻿from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "intrusion-detection"))
 from typing import List, Optional
 
 import joblib
@@ -8,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 import anomaly
+import intrusion
 
 app = FastAPI(title='Industrial Sentinel AI Service')
 
@@ -25,6 +29,10 @@ if rul_model is None:
     print("No trained RUL model found.")
 
 anomaly_bundle = anomaly.load_detector()
+
+intrusion_bundle = intrusion.load_model()
+if intrusion_bundle is None:
+    print("No trained intrusion model found.")
 if anomaly_bundle is None:
     print("No trained anomaly model found, using the threshold-rule fallback.")
 
@@ -49,6 +57,22 @@ class SensorData(BaseModel):
     )
 
 
+class NetworkEventData(BaseModel):
+    src_port: int
+    dst_port: int
+    proto: str
+    service: str = '-'
+    duration: float = 0.0
+    src_bytes: float = 0.0
+    dst_bytes: float = 0.0
+    conn_state: str = '-'
+    missed_bytes: float = 0.0
+    src_pkts: float = 0.0
+    src_ip_bytes: float = 0.0
+    dst_pkts: float = 0.0
+    dst_ip_bytes: float = 0.0
+
+
 class SensorRULData(BaseModel):
     temperature: float = Field(description='Temperature in degrees Celsius')
     vibration: float = Field(description='Vibration in millimeters per second')
@@ -66,8 +90,8 @@ def read_root():
 
 @app.get('/health')
 def health_check():
-    loaded = int(rul_model is not None) + int(anomaly_bundle is not None)
-    return {'status': 'healthy' if loaded == 2 else 'degraded', 'models_loaded': loaded}
+    loaded = int(rul_model is not None) + int(anomaly_bundle is not None) + int(intrusion.is_loaded())
+    return {'status': 'healthy' if loaded == 3 else 'degraded', 'models_loaded': loaded}
 
 
 def predict_rul(temperature: float, vibration: float, pressure: float) -> int:
@@ -157,3 +181,12 @@ def detect_anomaly(data: SensorData):
         'explanation': explanation,
         'model': model_name,
     }
+@app.post('/predict/intrusion')
+def predict_intrusion(event: NetworkEventData):
+    if not intrusion.is_loaded():
+        raise HTTPException(status_code=503, detail='Intrusion model is not available')
+    try:
+        return intrusion.predict(event.model_dump())
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
