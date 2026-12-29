@@ -11,6 +11,7 @@ import { AssetsModule } from './assets/assets.module';
 import { AiModule } from './ai/ai.module';
 import { IncidentsModule } from './incidents/incidents.module';
 import { SecurityModule } from './security/security.module';
+import { SettingsModule } from './settings/settings.module';
 import { SensorsModule } from './sensors/sensors.module';
 import { FacilitiesModule } from './facilities/facilities.module';
 import { NotificationsModule } from './notifications/notifications.module';
@@ -23,7 +24,8 @@ import { InfrastructureModule } from './infrastructure/infrastructure.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 
 @Module({
-  imports: [ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]), PrismaModule, AuthModule, UsersModule, AssetsModule, AiModule, IncidentsModule, SecurityModule, SensorsModule, FacilitiesModule, NotificationsModule, ReportsModule, MaintenanceModule, ZeroTrustModule, AuditModule, ModelsModule, InfrastructureModule, AnalyticsModule],
+  imports: [ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]), PrismaModule, AuthModule, UsersModule, AssetsModule, AiModule, IncidentsModule, SecurityModule,
+    SettingsModule, SensorsModule, FacilitiesModule, NotificationsModule, ReportsModule, MaintenanceModule, ZeroTrustModule, AuditModule, ModelsModule, InfrastructureModule, AnalyticsModule],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_INTERCEPTOR, useClass: AuditInterceptor }],
 })

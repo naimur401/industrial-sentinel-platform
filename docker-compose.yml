@@ -16,6 +16,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
   redis:
     image: redis:7-alpine
     container_name: sentinel-redis
@@ -29,6 +30,7 @@ services:
       interval: 10s
       timeout: 3s
       retries: 5
+
   api:
     build:
       context: ./apps/api
@@ -52,6 +54,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+
   web:
     build:
       context: ./apps/web
@@ -66,6 +69,7 @@ services:
       - "3001:3000"
     depends_on:
       - api
+
   ai-engine:
     build:
       context: ./services/ai-engine
@@ -76,6 +80,7 @@ services:
       - "8000:8000"
     depends_on:
       - api
+
 volumes:
   pgdata:
   redisdata:

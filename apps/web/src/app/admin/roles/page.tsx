@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import axios from 'axios';
-import { LayoutDashboard, Shield, AlertTriangle, Activity, Server, Bell, LogOut, Plus, X, UserPlus, KeyRound, Check } from 'lucide-react';
+import { LayoutDashboard, Shield, AlertTriangle, Activity, Server, Bell, LogOut, Plus, X, UserPlus, KeyRound, Check , Settings } from 'lucide-react';
 import Link from 'next/link';
 
 export default function RoleManagementPage() {
@@ -154,6 +154,12 @@ export default function RoleManagementPage() {
               <KeyRound className="w-5 h-5 mr-3" /> Role Management
             </Link>
           </div>
+                  <Link href="/admin/settings/organization" className="flex items-center px-4 py-2.5 hover:bg-slate-800 rounded-lg transition-colors">
+            <Settings className="w-5 h-5 mr-3" /> Organization Settings
+          </Link>
+          <Link href="/admin/settings/system" className="flex items-center px-4 py-2.5 hover:bg-slate-800 rounded-lg transition-colors">
+            <Settings className="w-5 h-5 mr-3" /> System Settings
+          </Link>
         </nav>
 
         <div className="p-4 border-t border-slate-800">

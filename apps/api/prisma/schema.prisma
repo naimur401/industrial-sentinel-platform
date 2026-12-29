@@ -81,6 +81,8 @@ model Organization {
   name      String    @unique
   status    OrgStatus @default(ACTIVE)
   timezone  String    @default("UTC")
+  language   String   @default("en")
+  dateFormat String   @default("YYYY-MM-DD")
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
 
@@ -90,6 +92,8 @@ model Organization {
   threatEvents ThreatEvent[]
 
   @@map("organizations")
+
+  systemSetting SystemSetting?
 }
 
 model User {
@@ -526,3 +530,27 @@ model NetworkEvent {
 }
 
 
+
+model SystemSetting {
+  id                      String   @id @default(uuid()) @db.Uuid
+  organizationId          String   @unique @map("organization_id") @db.Uuid
+  mfaRequired             Boolean  @default(false) @map("mfa_required")
+  sessionTimeoutMinutes   Int      @default(60) @map("session_timeout_minutes")
+  loginRateLimitPerMinute Int      @default(10) @map("login_rate_limit_per_minute")
+  emailNotifications      Boolean  @default(true) @map("email_notifications")
+  incidentNotifications   Boolean  @default(true) @map("incident_notifications")
+  threatNotifications     Boolean  @default(true) @map("threat_notifications")
+  dataRetentionDays       Int      @default(90) @map("data_retention_days")
+  logRetentionDays        Int      @default(180) @map("log_retention_days")
+  temperatureThreshold    Int      @default(85) @map("temperature_threshold")
+  vibrationThreshold      Int      @default(12) @map("vibration_threshold")
+  pressureThreshold       Int      @default(150) @map("pressure_threshold")
+  cpuThreshold            Int      @default(85) @map("cpu_threshold")
+  memoryThreshold         Int      @default(90) @map("memory_threshold")
+  diskThreshold           Int      @default(85) @map("disk_threshold")
+  updatedAt               DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("system_settings")
+}
