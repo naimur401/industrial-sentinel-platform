@@ -1,4 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+
+function sanitize(input: any): string {
+  if (typeof input !== 'string') return '';
+  return input.replace(/<[^>]*>/g, '').trim();
+}
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -42,11 +47,11 @@ export class AssetsService {
 
     return this.prisma.asset.create({
       data: {
-        name: data.name,
+        name: sanitize(data.name),
         type: data.type,
         criticality: data.criticality || 'MEDIUM',
         status: 'OPERATIONAL',
-        location: data.location,
+        location: sanitize(data.location),
         facilityId: facility.id,
       },
     });
@@ -117,11 +122,11 @@ export class AssetsService {
     return this.prisma.asset.update({
       where: { id },
       data: {
-        name: data.name,
+        name: sanitize(data.name),
         type: data.type,
         criticality: data.criticality,
         status: data.status,
-        location: data.location,
+        location: sanitize(data.location),
         installationDate: data.installationDate ? new Date(data.installationDate) : null,
       },
     });

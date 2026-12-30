@@ -15,6 +15,11 @@ export default defineConfig({
   },
   projects: [
     {
+      name: 'security',
+      testDir: './tests/security',
+      use: { baseURL: 'http://localhost:3000' },
+    },
+    {
       name: 'integration',
       testDir: './tests/integration',
       use: { baseURL: 'http://localhost:3000' },
