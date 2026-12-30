@@ -58,3 +58,14 @@ docker exec sentinel-postgres psql -U sentinel -d sentinel -c "DROP DATABASE sen
 | prometheus | 9090 | Metrics |
 | grafana | 3002 | Dashboards |
 | node-exporter | 9100 | System metrics |
+
+## OpenSearch (Centralized Logs)
+
+| Service | Port | Purpose |
+|---|---|---|
+| opensearch | 9200 | Log storage + search |
+| opensearch-dashboards | 5601 | Log search UI |
+
+**Log Shipping:** .\scripts\ship-logs.ps1
+**Index Pattern:** sentinel-logs-*
+**Filters:** timestamp, severity, service, keyword

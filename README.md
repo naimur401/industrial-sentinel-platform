@@ -1,4 +1,4 @@
-\# 🏭 Industrial Sentinel
+\# ðŸ­ Industrial Sentinel
 
 
 
@@ -6,7 +6,7 @@
 
 
 
-Portfolio / Enterprise Simulation — simulated industrial environment only.
+Portfolio / Enterprise Simulation â€” simulated industrial environment only.
 
 No connection to real Aramco / SCADA / production network.
 
@@ -16,7 +16,7 @@ No connection to real Aramco / SCADA / production network.
 
 
 
-\## 📋 Overview
+\## ðŸ“‹ Overview
 
 
 
@@ -24,15 +24,15 @@ Industrial Sentinel is a unified platform for monitoring and managing:
 
 
 
-\- \*\*Asset Health \& Predictive Maintenance\*\* — AI-powered RUL prediction
+\- \*\*Asset Health \& Predictive Maintenance\*\* â€” AI-powered RUL prediction
 
-\- \*\*Cybersecurity\*\* — Intrusion detection, Zero Trust access control
+\- \*\*Cybersecurity\*\* â€” Intrusion detection, Zero Trust access control
 
-\- \*\*IT Infrastructure\*\* — Linux server monitoring, log aggregation
+\- \*\*IT Infrastructure\*\* â€” Linux server monitoring, log aggregation
 
-\- \*\*Operational Incidents\*\* — Incident lifecycle, maintenance workflows
+\- \*\*Operational Incidents\*\* â€” Incident lifecycle, maintenance workflows
 
-\- \*\*Enterprise Security\*\* — MFA, RBAC, audit hash-chain, rate limiting
+\- \*\*Enterprise Security\*\* â€” MFA, RBAC, audit hash-chain, rate limiting
 
 
 
@@ -40,7 +40,7 @@ Industrial Sentinel is a unified platform for monitoring and managing:
 
 
 
-\## 🛠️ Tech Stack
+\## ðŸ› ï¸ Tech Stack
 
 
 
@@ -72,7 +72,7 @@ Industrial Sentinel is a unified platform for monitoring and managing:
 
 
 
-\## 🤖 AI Models
+\## ðŸ¤– AI Models
 
 
 
@@ -92,25 +92,25 @@ Industrial Sentinel is a unified platform for monitoring and managing:
 
 
 
-\## 🔐 Security Features
+\## ðŸ” Security Features
 
 
 
-\- ✅ MFA/TOTP (QR code setup + recovery codes)
+\- âœ… MFA/TOTP (QR code setup + recovery codes)
 
-\- ✅ RBAC (8 roles, resource-action permissions)
+\- âœ… RBAC (8 roles, resource-action permissions)
 
-\- ✅ Zero Trust risk engine (risk score 0-100 → Allow/Limited/MFA/Deny)
+\- âœ… Zero Trust risk engine (risk score 0-100 â†’ Allow/Limited/MFA/Deny)
 
-\- ✅ Audit hash-chain (tamper-evident)
+\- âœ… Audit hash-chain (tamper-evident)
 
-\- ✅ Rate limiting (10/min on auth endpoints)
+\- âœ… Rate limiting (10/min on auth endpoints)
 
-\- ✅ XSS sanitization
+\- âœ… XSS sanitization
 
-\- ✅ Organization-scoped data isolation (IDOR protection)
+\- âœ… Organization-scoped data isolation (IDOR protection)
 
-\- ✅ SQL injection protection (Prisma parameterized queries)
+\- âœ… SQL injection protection (Prisma parameterized queries)
 
 
 
@@ -118,7 +118,7 @@ Industrial Sentinel is a unified platform for monitoring and managing:
 
 
 
-\## 🚀 Quick Start
+\## ðŸš€ Quick Start
 
 
 
