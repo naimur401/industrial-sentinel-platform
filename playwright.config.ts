@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
+  globalSetup: './tests/integration/global-setup.ts',
   testDir: './tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
@@ -13,6 +14,11 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
+    {
+      name: 'integration',
+      testDir: './tests/integration',
+      use: { baseURL: 'http://localhost:3000' },
+    },
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
