@@ -11,7 +11,6 @@
   - R²: 0.5858
 - **Model file:** `services/ai-engine/models/rul_model.joblib`
 - **Evaluation:** `services/ai-engine/models/rul_model_evaluation.txt`
-- **Limitation:** Only 3 sensors used (API constraint). Full 21-sensor C-MAPSS can improve R².
 
 ## 2. Anomaly Detection
 - **Algorithm:** Isolation Forest (scikit-learn)
