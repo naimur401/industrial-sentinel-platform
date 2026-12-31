@@ -142,3 +142,9 @@ cd industrial-sentinel-platform
 
 Copy-Item .env.example .env
 
+
+## ?? Screenshots
+
+### OpenSearch Centralized Logs
+![OpenSearch Discover](docs/screenshots/opensearch-discover.png)
+
