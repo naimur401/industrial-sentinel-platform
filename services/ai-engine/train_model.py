@@ -8,13 +8,13 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import GroupShuffleSplit
 
 FEATURE_UNITS = {
-    'temperature': '°C',
+    'temperature': 'Ã‚Â°C',
     'vibration': 'mm/s',
     'pressure': 'PSI',
 }
 FEATURES = list(FEATURE_UNITS)
 AI_ENGINE_DIR = Path(__file__).resolve().parent
-DATA_PATH = AI_ENGINE_DIR / 'data' / 'simulated_sensor_data.csv'
+DATA_PATH = AI_ENGINE_DIR / 'data' / 'cmapss_rul.csv'
 MODEL_DIR = AI_ENGINE_DIR / 'models'
 
 print('Loading dataset...')

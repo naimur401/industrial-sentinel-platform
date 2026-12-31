@@ -2,9 +2,16 @@
 
 ## 1. Predictive Maintenance (RUL)
 - **Algorithm:** XGBoost Regressor
-- **Dataset:** NASA C-MAPSS (simulated)
+- **Dataset:** NASA C-MAPSS FD001 (real dataset, 20,631 rows, 100 engines)
+- **Features:** temperature, vibration, pressure (3 sensors)
+- **Split:** GroupShuffleSplit by engine_id (80/20) — 80 train engines, 20 test engines
+- **Metrics (test set):**
+  - MAE: 32.06 cycles
+  - RMSE: 42.25 cycles
+  - R²: 0.5858
 - **Model file:** `services/ai-engine/models/rul_model.joblib`
 - **Evaluation:** `services/ai-engine/models/rul_model_evaluation.txt`
+- **Limitation:** Only 3 sensors used (API constraint). Full 21-sensor C-MAPSS can improve R².
 
 ## 2. Anomaly Detection
 - **Algorithm:** Isolation Forest (scikit-learn)
